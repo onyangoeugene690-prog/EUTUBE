@@ -57,6 +57,12 @@ INDEX_HTML = """<!DOCTYPE html>
     <meta name="theme-color" content="#dc2626">
     <title>EuTube</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23dc2626'/%3E%3Cpath d='M26 18v28l22-14z' fill='white'/%3E%3C/svg%3E">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="EuTube">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/icon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -64,6 +70,13 @@ INDEX_HTML = """<!DOCTYPE html>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW reg error:', err));
+            });
+        }
+    </script>
 </head>
 <body>
     <div id="root"></div>
@@ -326,6 +339,27 @@ def trending():
     continuation = request.args.get('continuation')
     page = fast_youtube_search(category, continuation_token=continuation)
     return jsonify(page)
+
+@app.route('/api/suggest')
+def suggest():
+    q = request.args.get('q', '').strip()
+    if not q:
+        return jsonify([])
+
+    cached = get_from_cache(f"suggest:{q.lower()}")
+    if cached:
+        return jsonify(cached)
+
+    try:
+        url = f"https://suggestqueries.google.com/complete/search?client=chrome&ds=yt&q={urllib.parse.quote(q)}"
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+        res = json.loads(urllib.request.urlopen(req, timeout=3).read())
+        suggestions = res[1] if len(res) > 1 else []
+        set_in_cache(f"suggest:{q.lower()}", suggestions)
+        return jsonify(suggestions)
+    except Exception as e:
+        print(f"Suggestion fetch failed for '{q}': {e}")
+        return jsonify([])
 
 @app.route('/api/info')
 def get_info():

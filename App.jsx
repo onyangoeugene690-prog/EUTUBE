@@ -143,6 +143,97 @@ header h1 {
     text-shadow: none;
 }
 
+.install-app-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.install-app-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.install-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    display: grid;
+    place-items: center;
+    z-index: 10000;
+    padding: 20px;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.install-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    position: relative;
+    color: #0f172a;
+    text-align: left;
+}
+
+.install-modal h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.install-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #64748b;
+    padding: 4px;
+}
+
+.install-steps {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+}
+
+.install-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.install-steps li i {
+    color: #2563eb;
+    font-size: 1.2rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
 header p {
     color: var(--text-medium);
     font-size: 1.08rem;
@@ -155,6 +246,250 @@ header p {
     display: flex;
     gap: 12px;
     margin-bottom: 1.8rem;
+    position: relative;
+}
+
+.search-box-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.search-suggestions-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
+    z-index: 1000;
+    overflow: hidden;
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+}
+
+.search-suggestion-item {
+    padding: 10px 18px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s ease;
+}
+
+.search-suggestion-item i {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.search-suggestion-item:hover,
+.search-suggestion-item.active {
+    background: #f1f5f9;
+    color: #2563eb;
+}
+
+.search-suggestion-item.active i {
+    color: #2563eb;
+}
+
+.header-action-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.playlist-header-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #7c3aed;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    white-space: nowrap;
+}
+
+.playlist-header-btn:hover {
+    background: #6d28d9;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.playlist-badge {
+    background: #ffffff;
+    color: #6d28d9;
+    font-size: 0.78rem;
+    font-weight: 800;
+    border-radius: 10px;
+    padding: 1px 7px;
+}
+
+.player-nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.player-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.player-nav-btn:hover:not(:disabled) {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.player-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.player-counter {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-medium);
+    padding: 0 4px;
+}
+
+.add-playlist-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.add-playlist-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+.playlist-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    position: relative;
+    color: #0f172a;
+    text-align: left;
+}
+
+.playlist-modal h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.playlist-create-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.playlist-create-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border-sharp);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.playlist-create-input:focus {
+    border-color: #2563eb;
+}
+
+.playlist-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 50vh;
+    padding-right: 4px;
+}
+
+.playlist-card {
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 14px;
+    background: #f8fafc;
+}
+
+.playlist-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.playlist-card-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.playlist-card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.playlist-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+}
+
+.playlist-item-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 320px;
 }
 
 #video-url {
@@ -993,7 +1328,49 @@ const DEFAULT_FORMAT_GROUPS = [
     }
 ];
 
-function Header() {
+function Header({ playlistsCount, onOpenPlaylists }) {
+    const [deferredPrompt, setDeferredPrompt] = useState(null);
+    const [showInstallModal, setShowInstallModal] = useState(false);
+    const [isInstalled, setIsInstalled] = useState(false);
+
+    useEffect(() => {
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            setIsInstalled(true);
+        }
+
+        const handleBeforeInstallPrompt = (e) => {
+            e.preventDefault();
+            setDeferredPrompt(e);
+        };
+
+        const handleAppInstalled = () => {
+            setIsInstalled(true);
+            setDeferredPrompt(null);
+        };
+
+        window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+        window.addEventListener('appinstalled', handleAppInstalled);
+
+        return () => {
+            window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+            window.removeEventListener('appinstalled', handleAppInstalled);
+        };
+    }, []);
+
+    const handleInstallClick = () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    setIsInstalled(true);
+                }
+                setDeferredPrompt(null);
+            });
+        } else {
+            setShowInstallModal(true);
+        }
+    };
+
     return (
         <header>
             <div className="logo-wrapper">
@@ -1002,30 +1379,164 @@ function Header() {
                     <span className="logo-text">EuTube</span>
                 </h1>
                 <p className="brand-description">Fetch, stream, and save high quality 8K, 4K, WEBM, MP4 and MP3 EuTube videos and audios.</p>
+                <div className="header-action-group">
+                    <button className="playlist-header-btn" onClick={onOpenPlaylists} title="View & Manage Playlists">
+                        <i className="fas fa-list"></i> Playlists <span className="playlist-badge">{playlistsCount || 0}</span>
+                    </button>
+                    {!isInstalled && (
+                        <button className="install-app-btn" onClick={handleInstallClick} title="Download / Install EuTube as an App">
+                            <i className="fas fa-download"></i> Install App
+                        </button>
+                    )}
+                </div>
             </div>
+
+            {showInstallModal && (
+                <div className="install-modal-overlay" onClick={() => setShowInstallModal(false)}>
+                    <div className="install-modal" onClick={(e) => e.stopPropagation()}>
+                        <button className="install-modal-close" onClick={() => setShowInstallModal(false)}>
+                            <i className="fas fa-times"></i>
+                        </button>
+                        <h3><i className="fas fa-download" style={{color: '#2563eb'}}></i> Download EuTube as an App</h3>
+                        <p style={{fontSize: '0.95rem', color: '#475569', marginBottom: '16px'}}>
+                            You can install and run EuTube directly as a native desktop or mobile app using your browser's Progressive Web App feature!
+                        </p>
+                        <ul className="install-steps">
+                            <li>
+                                <i className="fab fa-chrome"></i>
+                                <span><strong>Google Chrome / Brave:</strong> Click the <strong>Install EuTube</strong> icon <i className="fas fa-download"></i> in your address bar, or click Menu ➔ Install EuTube...</span>
+                            </li>
+                            <li>
+                                <i className="fab fa-edge"></i>
+                                <span><strong>Microsoft Edge:</strong> Click the <strong>App Available</strong> icon in the address bar, or click Menu ➔ Apps ➔ Install EuTube.</span>
+                            </li>
+                            <li>
+                                <i className="fab fa-safari"></i>
+                                <span><strong>Safari / iOS:</strong> Tap the <strong>Share</strong> icon <i className="fas fa-share-square"></i> ➔ select <strong>Add to Home Screen</strong>.</span>
+                            </li>
+                        </ul>
+                        <div style={{textAlign: 'right', marginTop: '20px'}}>
+                            <button className="install-app-btn" style={{background: '#0f172a', borderColor: '#0f172a'}} onClick={() => setShowInstallModal(false)}>
+                                Got it
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </header>
     );
 }
 
 function SearchBox({ query, setQuery, onSearch }) {
+    const [suggestions, setSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [selectedIndex, setSelectedIndex] = useState(-1);
+    const searchBoxRef = useRef(null);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            const trimmed = query.trim();
+            if (trimmed.length >= 2 && !trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+                fetchApi('/api/suggest', { q: trimmed })
+                    .then(data => {
+                        if (Array.isArray(data) && data.length > 0) {
+                            setSuggestions(data.slice(0, 8));
+                            setShowSuggestions(true);
+                        } else {
+                            setSuggestions([]);
+                            setShowSuggestions(false);
+                        }
+                    })
+                    .catch(() => {
+                        setSuggestions([]);
+                        setShowSuggestions(false);
+                    });
+            } else {
+                setSuggestions([]);
+                setShowSuggestions(false);
+            }
+        }, 200);
+
+        return () => clearTimeout(timer);
+    }, [query]);
+
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+                setShowSuggestions(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const selectSuggestion = (text) => {
+        setQuery(text);
+        setSuggestions([]);
+        setShowSuggestions(false);
+        setSelectedIndex(-1);
+        onSearch(text);
+    };
+
     const handleKeyDown = (e) => {
-        if (e.key === 'Enter') {
-            onSearch();
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (suggestions.length > 0) {
+                setSelectedIndex(prev => (prev + 1) % suggestions.length);
+            }
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (suggestions.length > 0) {
+                setSelectedIndex(prev => (prev - 1 + suggestions.length) % suggestions.length);
+            }
+        } else if (e.key === 'Enter') {
+            if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
+                e.preventDefault();
+                selectSuggestion(suggestions[selectedIndex]);
+            } else {
+                setShowSuggestions(false);
+                onSearch();
+            }
+        } else if (e.key === 'Escape') {
+            setShowSuggestions(false);
         }
     };
 
     return (
-        <div className="search-box">
-            <input
-                type="text"
-                id="video-url"
-                aria-label="Search video or paste URL"
-                placeholder="Paste YouTube link or search video name..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={handleKeyDown}
-            />
-            <button id="download-btn" onClick={onSearch}>
+        <div className="search-box" ref={searchBoxRef}>
+            <div className="search-box-wrapper">
+                <input
+                    type="text"
+                    id="video-url"
+                    aria-label="Search video or paste URL"
+                    placeholder="Paste YouTube link or search video name..."
+                    value={query}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        setSelectedIndex(-1);
+                    }}
+                    onFocus={() => {
+                        if (suggestions.length > 0) setShowSuggestions(true);
+                    }}
+                    onKeyDown={handleKeyDown}
+                />
+                {showSuggestions && suggestions.length > 0 && (
+                    <ul className="search-suggestions-dropdown">
+                        {suggestions.map((item, idx) => (
+                            <li
+                                key={idx}
+                                className={`search-suggestion-item ${idx === selectedIndex ? 'active' : ''}`}
+                                onMouseDown={() => selectSuggestion(item)}
+                                onMouseEnter={() => setSelectedIndex(idx)}
+                            >
+                                <i className="fas fa-search"></i>
+                                <span>{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+            <button id="download-btn" onClick={() => { setShowSuggestions(false); onSearch(); }}>
                 <i className="fas fa-search"></i> Search / Fetch
             </button>
         </div>
@@ -1073,7 +1584,7 @@ function StatusMessage({ status, autoFetchActive, onToggleAutoFetch }) {
     );
 }
 
-function VideoPlayerSection({ selectedVideo, onStatusChange }) {
+function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNextVideo, hasPrev, hasNext, currentIndex, totalCount, onAddToPlaylist }) {
     const [playerMode, setPlayerMode] = useState('embed');
     const [formatFilter, setFormatFilter] = useState('all');
     const [formatGroups, setFormatGroups] = useState(DEFAULT_FORMAT_GROUPS);
@@ -1232,6 +1743,9 @@ function VideoPlayerSection({ selectedVideo, onStatusChange }) {
                         style={{ display: 'block', width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, background: '#000', borderRadius: '10px' }}
                         onError={handleVideoError}
                         onPlaying={handleVideoPlaying}
+                        onEnded={() => {
+                            if (hasNext && onNextVideo) onNextVideo();
+                        }}
                     ></video>
                 )}
             </div>
@@ -1253,6 +1767,31 @@ function VideoPlayerSection({ selectedVideo, onStatusChange }) {
                         <i className="fas fa-play-circle"></i> Direct HTML5 Stream
                     </button>
                 </div>
+
+                <div className="player-nav-btns">
+                    <button
+                        className="player-nav-btn"
+                        disabled={!hasPrev}
+                        onClick={onPrevVideo}
+                        title="Previous Video"
+                    >
+                        <i className="fas fa-step-backward"></i> Prev
+                    </button>
+                    {totalCount > 0 && (
+                        <span className="player-counter">
+                            {currentIndex >= 0 ? `${currentIndex + 1} / ${totalCount}` : ''}
+                        </span>
+                    )}
+                    <button
+                        className="player-nav-btn"
+                        disabled={!hasNext}
+                        onClick={onNextVideo}
+                        title="Next Video"
+                    >
+                        Next <i className="fas fa-step-forward"></i>
+                    </button>
+                </div>
+
                 <a
                     id="open-youtube-btn"
                     href={watchUrl}
@@ -1269,8 +1808,17 @@ function VideoPlayerSection({ selectedVideo, onStatusChange }) {
             </div>
 
             <div className="details">
-                <h3 id="video-title">{selectedVideo.title || 'Video Title'}</h3>
-                <p id="video-channel" className="channel-name"><i className="fas fa-user-circle"></i> <span>{selectedVideo.uploader || 'Channel Name'}</span></p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+                    <h3 id="video-title" style={{ flex: 1, margin: 0 }}>{selectedVideo.title || 'Video Title'}</h3>
+                    <button
+                        className="add-playlist-btn"
+                        style={{ flexShrink: 0, padding: '8px 14px', fontSize: '0.85rem' }}
+                        onClick={() => onAddToPlaylist(selectedVideo)}
+                    >
+                        <i className="fas fa-plus"></i> Add to Playlist
+                    </button>
+                </div>
+                <p id="video-channel" className="channel-name" style={{ marginTop: '10px' }}><i className="fas fa-user-circle"></i> <span>{selectedVideo.uploader || 'Channel Name'}</span></p>
                 <p id="video-duration"><i className="fas fa-clock"></i> <span>Duration: {selectedVideo.duration || 'N/A'}</span></p>
 
                 <div className="format-selection-container">
@@ -1305,12 +1853,17 @@ function VideoPlayerSection({ selectedVideo, onStatusChange }) {
     );
 }
 
-function VideoCard({ video, onSelect }) {
+function VideoCard({ video, onSelect, onAddToPlaylist }) {
     const videoId = video.id || extractVideoId(video.url);
     const watchUrl = video.url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '#');
 
     const handleExternalClick = (e) => {
         e.stopPropagation();
+    };
+
+    const handlePlaylistClick = (e) => {
+        e.stopPropagation();
+        onAddToPlaylist(video);
     };
 
     return (
@@ -1322,8 +1875,10 @@ function VideoCard({ video, onSelect }) {
             <div className="card-details">
                 <h4 title={video.title}>{video.title}</h4>
                 <p className="uploader-name"><i className="fas fa-user"></i> {video.uploader || 'YouTube Channel'}</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '8px' }}>
-                    {video.views ? <span className="view-count" style={{ margin: 0 }}><i className="fas fa-eye"></i> {video.views}</span> : <span></span>}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '8px', gap: '6px' }}>
+                    <button className="add-playlist-btn" onClick={handlePlaylistClick} title="Add to Playlist">
+                        <i className="fas fa-plus"></i> Playlist
+                    </button>
                     <a
                         href={watchUrl}
                         target="_blank"
@@ -1343,7 +1898,7 @@ function VideoCard({ video, onSelect }) {
                             flexShrink: 0
                         }}
                     >
-                        <i className="fas fa-external-link-alt"></i> Watch / Open
+                        <i className="fas fa-external-link-alt"></i> Watch
                     </a>
                 </div>
             </div>
@@ -1363,7 +1918,7 @@ function SkeletonCard() {
     );
 }
 
-function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSelectVideo }) {
+function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSelectVideo, onAddToPlaylist }) {
     const triggerRef = useRef(null);
 
     useEffect(() => {
@@ -1395,7 +1950,12 @@ function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSe
                 ) : videos && videos.length > 0 ? (
                     <>
                         {videos.map((video, idx) => (
-                            <VideoCard key={video.id ? `${video.id}-${idx}` : idx} video={video} onSelect={onSelectVideo} />
+                            <VideoCard
+                                key={video.id ? `${video.id}-${idx}` : idx}
+                                video={video}
+                                onSelect={onSelectVideo}
+                                onAddToPlaylist={onAddToPlaylist}
+                            />
                         ))}
                         <button
                             ref={triggerRef}
@@ -1412,6 +1972,165 @@ function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSe
                 )}
             </div>
         </main>
+    );
+}
+
+function PlaylistsModal({ playlists, onClose, onCreatePlaylist, onDeletePlaylist, onRemoveVideoFromPlaylist, onPlayPlaylist, onPlayVideo }) {
+    const [newPlaylistName, setNewPlaylistName] = useState('');
+
+    const handleCreate = (e) => {
+        e.preventDefault();
+        if (newPlaylistName.trim()) {
+            onCreatePlaylist(newPlaylistName.trim());
+            setNewPlaylistName('');
+        }
+    };
+
+    return (
+        <div className="install-modal-overlay" onClick={onClose}>
+            <div className="playlist-modal" onClick={(e) => e.stopPropagation()}>
+                <button className="install-modal-close" onClick={onClose}>
+                    <i className="fas fa-times"></i>
+                </button>
+                <h3><i className="fas fa-list-alt" style={{ color: '#7c3aed' }}></i> My Playlists</h3>
+
+                <form className="playlist-create-form" onSubmit={handleCreate}>
+                    <input
+                        type="text"
+                        className="playlist-create-input"
+                        placeholder="New playlist name..."
+                        value={newPlaylistName}
+                        onChange={(e) => setNewPlaylistName(e.target.value)}
+                    />
+                    <button type="submit" className="playlist-header-btn">
+                        <i className="fas fa-plus"></i> Create Playlist
+                    </button>
+                </form>
+
+                <div className="playlist-list">
+                    {playlists.length === 0 ? (
+                        <p style={{ color: '#64748b', textAlign: 'center', margin: '20px 0' }}>No playlists created yet. Create one above!</p>
+                    ) : (
+                        playlists.map(pl => (
+                            <div key={pl.id} className="playlist-card">
+                                <div className="playlist-card-header">
+                                    <h4 className="playlist-card-title">
+                                        <i className="fas fa-folder" style={{ color: '#7c3aed' }}></i> {pl.name}
+                                        <span className="playlist-badge" style={{ marginLeft: '8px' }}>{pl.videos ? pl.videos.length : 0} videos</span>
+                                    </h4>
+                                    <div className="playlist-card-actions">
+                                        {pl.videos && pl.videos.length > 0 && (
+                                            <button
+                                                className="add-playlist-btn"
+                                                style={{ background: '#7c3aed', color: '#fff', borderColor: '#7c3aed' }}
+                                                onClick={() => { onPlayPlaylist(pl); onClose(); }}
+                                            >
+                                                <i className="fas fa-play"></i> Play All
+                                            </button>
+                                        )}
+                                        <button
+                                            className="add-playlist-btn"
+                                            style={{ color: '#dc2626', borderColor: '#fca5a5' }}
+                                            onClick={() => onDeletePlaylist(pl.id)}
+                                            title="Delete Playlist"
+                                        >
+                                            <i className="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {pl.videos && pl.videos.length > 0 ? (
+                                    <div className="playlist-items-preview">
+                                        {pl.videos.map(v => (
+                                            <div key={v.id || v.url} className="playlist-item-row">
+                                                <span className="playlist-item-title" title={v.title}>
+                                                    <i className="fas fa-video" style={{ color: '#64748b', marginRight: '6px' }}></i> {v.title}
+                                                </span>
+                                                <div style={{ display: 'flex', gap: '6px' }}>
+                                                    <button
+                                                        className="add-playlist-btn"
+                                                        onClick={() => { onPlayVideo(v, pl.videos); onClose(); }}
+                                                    >
+                                                        <i className="fas fa-play"></i> Play
+                                                    </button>
+                                                    <button
+                                                        className="add-playlist-btn"
+                                                        style={{ color: '#dc2626' }}
+                                                        onClick={() => onRemoveVideoFromPlaylist(pl.id, v.id || v.url)}
+                                                    >
+                                                        <i className="fas fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: 0 }}>Playlist is empty. Add videos using "+ Playlist" on any video card.</p>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function AddToPlaylistModal({ video, playlists, onClose, onSelectPlaylist, onCreatePlaylist }) {
+    const [newPlaylistName, setNewPlaylistName] = useState('');
+
+    const handleCreateAndAdd = (e) => {
+        e.preventDefault();
+        if (newPlaylistName.trim()) {
+            const newPl = onCreatePlaylist(newPlaylistName.trim());
+            if (newPl) {
+                onSelectPlaylist(newPl.id, video);
+            }
+            onClose();
+        }
+    };
+
+    return (
+        <div className="install-modal-overlay" onClick={onClose}>
+            <div className="playlist-modal" style={{ maxWidth: '440px' }} onClick={(e) => e.stopPropagation()}>
+                <button className="install-modal-close" onClick={onClose}>
+                    <i className="fas fa-times"></i>
+                </button>
+                <h3><i className="fas fa-folder-plus" style={{ color: '#2563eb' }}></i> Add to Playlist</h3>
+                <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <strong>{video.title}</strong>
+                </p>
+
+                <div className="playlist-list" style={{ maxHeight: '40vh', marginBottom: '16px' }}>
+                    {playlists.map(pl => {
+                        const inPlaylist = (pl.videos || []).some(v => (v.id || v.url) === (video.id || video.url));
+                        return (
+                            <div key={pl.id} className="playlist-item-row" style={{ cursor: 'pointer' }} onClick={() => { onSelectPlaylist(pl.id, video); onClose(); }}>
+                                <span className="playlist-item-title">
+                                    <i className="fas fa-folder" style={{ color: '#7c3aed', marginRight: '8px' }}></i> {pl.name}
+                                </span>
+                                <span className="add-playlist-btn" style={{ background: inPlaylist ? '#22c55e' : '#2563eb', color: '#fff', borderColor: 'transparent' }}>
+                                    <i className={inPlaylist ? "fas fa-check" : "fas fa-plus"}></i> {inPlaylist ? "Added" : "Add"}
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <form className="playlist-create-form" onSubmit={handleCreateAndAdd}>
+                    <input
+                        type="text"
+                        className="playlist-create-input"
+                        placeholder="Create new playlist..."
+                        value={newPlaylistName}
+                        onChange={(e) => setNewPlaylistName(e.target.value)}
+                    />
+                    <button type="submit" className="add-playlist-btn" style={{ background: '#0f172a', color: '#fff', padding: '8px 14px' }}>
+                        <i className="fas fa-plus"></i> Create & Add
+                    </button>
+                </form>
+            </div>
+        </div>
     );
 }
 
@@ -1432,6 +2151,102 @@ function App() {
     const [selectedVideo, setSelectedVideo] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+    // Playlists state & persistence
+    const [playlists, setPlaylists] = useState(() => {
+        try {
+            const saved = localStorage.getItem('eutube_playlists_v1');
+            if (saved) return JSON.parse(saved);
+        } catch (e) {
+            console.warn('Failed to load playlists:', e);
+        }
+        return [{ id: 'pl-fav', name: 'My Favorites', videos: [] }];
+    });
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('eutube_playlists_v1', JSON.stringify(playlists));
+        } catch (e) {
+            console.warn('Failed to save playlists:', e);
+        }
+    }, [playlists]);
+
+    const [showPlaylistsModal, setShowPlaylistsModal] = useState(false);
+    const [playlistVideoToAdd, setPlaylistVideoToAdd] = useState(null);
+
+    // Navigation Index
+    const currentVideoIndex = useMemo(() => {
+        if (!selectedVideo || !videos || videos.length === 0) return -1;
+        const selId = selectedVideo.id || extractVideoId(selectedVideo.url);
+        return videos.findIndex(v => (v.id || extractVideoId(v.url)) === selId);
+    }, [selectedVideo, videos]);
+
+    const hasPrev = currentVideoIndex > 0;
+    const hasNext = currentVideoIndex >= 0 && currentVideoIndex < videos.length - 1;
+
+    const handlePrevVideo = () => {
+        if (hasPrev) {
+            const prevVid = videos[currentVideoIndex - 1];
+            setSelectedVideo(prevVid);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const handleNextVideo = () => {
+        if (hasNext) {
+            const nextVid = videos[currentVideoIndex + 1];
+            setSelectedVideo(nextVid);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    // Playlist Operations
+    const handleCreatePlaylist = (name) => {
+        const newPl = { id: `pl-${Date.now()}`, name, videos: [] };
+        setPlaylists(prev => [...prev, newPl]);
+        return newPl;
+    };
+
+    const handleDeletePlaylist = (playlistId) => {
+        setPlaylists(prev => prev.filter(p => p.id !== playlistId));
+    };
+
+    const handleAddVideoToPlaylist = (playlistId, video) => {
+        setPlaylists(prev => prev.map(p => {
+            if (p.id === playlistId) {
+                const exists = (p.videos || []).some(v => (v.id || v.url) === (video.id || video.url));
+                if (exists) return p;
+                return { ...p, videos: [...(p.videos || []), video] };
+            }
+            return p;
+        }));
+        setStatus({ text: `Added "${video.title}" to playlist!`, color: '#00c853', loading: false });
+    };
+
+    const handleRemoveVideoFromPlaylist = (playlistId, videoIdOrUrl) => {
+        setPlaylists(prev => prev.map(p => {
+            if (p.id === playlistId) {
+                return { ...p, videos: p.videos.filter(v => (v.id || v.url) !== videoIdOrUrl) };
+            }
+            return p;
+        }));
+    };
+
+    const handlePlayPlaylist = (playlist) => {
+        if (playlist.videos && playlist.videos.length > 0) {
+            setVideos(playlist.videos);
+            setSelectedVideo(playlist.videos[0]);
+            setHeadingText(`Playlist: ${playlist.name}`);
+            setStatus({ text: `Playing playlist "${playlist.name}" (${playlist.videos.length} videos)`, color: '#7c3aed', loading: false });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const handlePlayVideoFromPlaylist = (video, playlistVideos) => {
+        setVideos(playlistVideos);
+        setSelectedVideo(video);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
     // Continuous Endless Fetch State & Refs
     const [autoFetchActive, setAutoFetchActive] = useState(true);
@@ -1603,8 +2418,8 @@ function App() {
     }, [isLoading, fetchNextBatch]);
 
     // Perform Search
-    const handleSearch = async () => {
-        const query = searchQuery.trim();
+    const handleSearch = async (queryOverride) => {
+        const query = (typeof queryOverride === 'string' ? queryOverride : searchQuery).trim();
         if (!query) {
             setStatus({ text: 'Please paste a link or type a search query', color: 'red', loading: false });
             return;
@@ -1661,7 +2476,10 @@ function App() {
     return (
         <div className="container">
             <style dangerouslySetInnerHTML={{ __html: APP_STYLES }} />
-            <Header />
+            <Header
+                playlistsCount={playlists.length}
+                onOpenPlaylists={() => setShowPlaylistsModal(true)}
+            />
             <SearchBox query={searchQuery} setQuery={setSearchQuery} onSearch={handleSearch} />
             <CategoryTags
                 activeCategory={activeCategory}
@@ -1672,7 +2490,17 @@ function App() {
                 autoFetchActive={autoFetchActive}
                 onToggleAutoFetch={toggleAutoFetch}
             />
-            <VideoPlayerSection selectedVideo={selectedVideo} onStatusChange={updateStatus} />
+            <VideoPlayerSection
+                selectedVideo={selectedVideo}
+                onStatusChange={updateStatus}
+                onPrevVideo={handlePrevVideo}
+                onNextVideo={handleNextVideo}
+                hasPrev={hasPrev}
+                hasNext={hasNext}
+                currentIndex={currentVideoIndex}
+                totalCount={videos ? videos.length : 0}
+                onAddToPlaylist={(vid) => setPlaylistVideoToAdd(vid)}
+            />
             <VideoGrid
                 heading={headingText}
                 videos={videos}
@@ -1680,8 +2508,31 @@ function App() {
                 onLoadMore={fetchNextBatch}
                 isLoadingMore={isLoadingMore}
                 onSelectVideo={handleSelectVideo}
+                onAddToPlaylist={(vid) => setPlaylistVideoToAdd(vid)}
             />
             <Footer />
+
+            {showPlaylistsModal && (
+                <PlaylistsModal
+                    playlists={playlists}
+                    onClose={() => setShowPlaylistsModal(false)}
+                    onCreatePlaylist={handleCreatePlaylist}
+                    onDeletePlaylist={handleDeletePlaylist}
+                    onRemoveVideoFromPlaylist={handleRemoveVideoFromPlaylist}
+                    onPlayPlaylist={handlePlayPlaylist}
+                    onPlayVideo={handlePlayVideoFromPlaylist}
+                />
+            )}
+
+            {playlistVideoToAdd && (
+                <AddToPlaylistModal
+                    video={playlistVideoToAdd}
+                    playlists={playlists}
+                    onClose={() => setPlaylistVideoToAdd(null)}
+                    onSelectPlaylist={handleAddVideoToPlaylist}
+                    onCreatePlaylist={handleCreatePlaylist}
+                />
+            )}
         </div>
     );
 }
