@@ -15,7 +15,7 @@ const APP_STYLES = `
 
     --primary-brand: #00c853;
     --primary-hover: #00a844;
-    --primary-glow: rgba(0, 200, 83, 0.25);
+    --primary-glow: transparent;
 
     --border-sharp: #cbd5e1;
     --border-light: #e2e8f0;
@@ -116,30 +116,40 @@ header h1 {
     padding: 0.04em 0.16em;
     border-radius: 0.18em;
     background: #2563eb;
+    box-shadow: none;
+    transform: none;
 }
 
 .logo-mark {
-    width: 0.85em;
-    height: 0.85em;
+    width: 0.95em;
+    height: 0.95em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
     border-radius: 50%;
-    background: #2563eb;
-    border: 2px solid #000000;
+    background: #00c853;
+    border: none;
     color: #fff;
     font-size: inherit;
-    transform: translateY(0.04em);
+    box-shadow: none;
+    transform: none;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+}
+
+.logo-mark:hover {
+    background: #00a844;
+    transform: scale(1.05);
     box-shadow: none;
 }
 
 .logo-mark i {
-    font-size: 0.44em;
+    font-size: 0.48em;
     transform: translateX(0.06em);
     color: #ffffff;
     -webkit-text-fill-color: #ffffff;
-    -webkit-text-stroke: 1px #111827;
+    filter: none;
     text-shadow: none;
 }
 
@@ -242,16 +252,65 @@ header p {
     letter-spacing: -0.015em;
 }
 
+.search-box-placeholder {
+    height: 58px;
+    margin-bottom: 1.8rem;
+}
+
 .search-box {
     display: flex;
-    gap: 12px;
+    align-items: center;
+    gap: 6px;
     margin-bottom: 1.8rem;
     position: relative;
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 16px;
+    padding: 5px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box:focus-within {
+    border-color: #000000;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.search-box.sticky {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1120px, calc(100% - 32px));
+    z-index: 9999;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 6px 10px;
+    border-radius: 16px;
+    border: 2px solid #000000;
+    box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.1);
+    margin-bottom: 0;
+    animation: stickySlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes stickySlideDown {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -24px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
 }
 
 .search-box-wrapper {
     position: relative;
     flex: 1;
+    display: flex;
+    align-items: center;
+    width: 100%;
 }
 
 .search-suggestions-dropdown {
@@ -308,28 +367,34 @@ header p {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #7c3aed;
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #cbd5e1;
     padding: 8px 16px;
     border-radius: 8px;
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     white-space: nowrap;
 }
 
+.playlist-header-btn i {
+    color: #000000;
+}
+
 .playlist-header-btn:hover {
-    background: #6d28d9;
+    background: #f8fafc;
+    color: #000000;
+    border-color: #94a3b8;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .playlist-badge {
-    background: #ffffff;
-    color: #6d28d9;
+    background: #000000;
+    color: #ffffff;
     font-size: 0.78rem;
     font-weight: 800;
     border-radius: 10px;
@@ -375,9 +440,9 @@ header p {
 }
 
 .add-playlist-btn {
-    background: #f1f5f9;
+    background: #ffffff;
     border: 1px solid #cbd5e1;
-    color: #1e293b;
+    color: #000000;
     padding: 6px 12px;
     border-radius: 6px;
     font-size: 0.8rem;
@@ -389,10 +454,14 @@ header p {
     transition: all 0.15s ease;
 }
 
+.add-playlist-btn i {
+    color: #000000;
+}
+
 .add-playlist-btn:hover {
-    background: #2563eb;
-    color: #ffffff;
-    border-color: #2563eb;
+    background: #f8fafc;
+    color: #000000;
+    border-color: #000000;
 }
 
 .playlist-modal {
@@ -494,17 +563,18 @@ header p {
 
 #video-url {
     flex: 1;
+    width: 100%;
     min-width: 0;
-    padding: 16px 20px;
-    border: 2px solid var(--text-medium);
-    border-radius: 12px;
+    padding: 14px 10px 14px 18px;
+    border: none;
+    border-radius: 10px;
     font-family: var(--font-primary);
     font-size: 1.02rem;
     font-weight: 500;
     color: var(--text-dark);
-    background: #ffffff;
+    background: transparent;
     outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s ease;
 }
 
 #video-url::placeholder {
@@ -513,36 +583,38 @@ header p {
 }
 
 #video-url:focus {
-    border-color: #3b82f6;
+    border-color: transparent;
     box-shadow: none;
 }
 
 #download-btn {
     flex-shrink: 0;
-    padding: 16px 30px;
+    padding: 12px 24px;
     background-color: #00c853;
     color: #ffffff;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     font-family: var(--font-heading);
     font-weight: 700;
     font-size: 1.02rem;
     letter-spacing: -0.01em;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    transition: all 0.15s ease;
     display: flex;
     align-items: center;
     gap: 10px;
-    box-shadow: 0 4px 14px var(--primary-glow);
+    box-shadow: none;
 }
 
 #download-btn:hover {
     background-color: #00a844;
-    box-shadow: 0 6px 18px var(--primary-glow);
+    transform: translateY(-1px);
+    box-shadow: none;
 }
 
 #download-btn:active {
-    transform: scale(0.98);
+    transform: translateY(0);
+    box-shadow: none;
 }
 
 .category-tags {
@@ -582,7 +654,7 @@ header p {
     background-color: var(--primary-brand);
     color: #ffffff;
     border-color: var(--primary-brand);
-    box-shadow: 0 3px 10px var(--primary-glow);
+    box-shadow: none;
 }
 
 .status-message {
@@ -620,7 +692,7 @@ header p {
 .auto-fetch-btn:hover {
     background: var(--primary-brand);
     color: #ffffff;
-    box-shadow: 0 3px 10px var(--primary-glow);
+    box-shadow: none;
 }
 
 .auto-fetch-btn.paused {
@@ -821,6 +893,97 @@ header p {
     margin-bottom: 1.4rem;
     background: #000;
     border: 1px solid #0f172a;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.player-container.sticky-pip {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 380px;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    padding-top: 0;
+    z-index: 9998;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.2);
+    animation: stickyPipEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    margin-bottom: 0;
+}
+
+@keyframes stickyPipEnter {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.88);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.sticky-pip-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0) 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.player-container.sticky-pip:hover .sticky-pip-overlay,
+.player-container.sticky-pip:focus-within .sticky-pip-overlay {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sticky-pip-title {
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.sticky-pip-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.sticky-pip-btn {
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.15s ease;
+}
+
+.sticky-pip-btn:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    transform: scale(1.08);
+}
+
+.sticky-pip-btn.close:hover {
+    background: #dc2626;
+    border-color: #dc2626;
 }
 
 .player-container iframe {
@@ -873,7 +1036,7 @@ header p {
     background-color: var(--primary-brand);
     color: #ffffff;
     border-color: var(--primary-brand);
-    box-shadow: 0 3px 10px var(--primary-glow);
+    box-shadow: none;
 }
 
 .external-yt-btn {
@@ -987,7 +1150,7 @@ header p {
     background-color: var(--primary-brand);
     color: #ffffff;
     border-color: var(--primary-brand);
-    box-shadow: 0 3px 10px var(--primary-glow);
+    box-shadow: none;
 }
 
 .format-controls {
@@ -1014,7 +1177,7 @@ header p {
 
 .format-dropdown:focus {
     border-color: var(--primary-brand);
-    box-shadow: 0 0 0 3px var(--primary-glow);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 }
 
 .format-dropdown optgroup {
@@ -1026,8 +1189,8 @@ header p {
 
 .opt-btn {
     padding: 12px 24px;
-    border: 2px solid var(--primary-brand);
-    background: var(--primary-brand);
+    border: none;
+    background: #00c853;
     color: #ffffff;
     border-radius: 10px;
     cursor: pointer;
@@ -1035,17 +1198,17 @@ header p {
     font-weight: 700;
     font-size: 0.98rem;
     letter-spacing: -0.01em;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     display: flex;
     align-items: center;
     gap: 9px;
-    box-shadow: 0 4px 14px var(--primary-glow);
+    box-shadow: none;
 }
 
 .opt-btn:hover {
-    background: var(--primary-hover);
-    border-color: var(--primary-hover);
-    box-shadow: 0 6px 18px var(--primary-glow);
+    background: #00a844;
+    transform: translateY(-1px);
+    box-shadow: none;
 }
 
 footer {
@@ -1110,9 +1273,30 @@ footer p {
     header p {
         font-size: 0.98rem;
     }
+    .search-box-placeholder {
+        height: 110px;
+        margin-bottom: 1.8rem;
+    }
     .search-box {
         flex-direction: column;
         gap: 10px;
+    }
+    .search-box.sticky {
+        width: calc(100% - 16px);
+        top: 8px;
+        padding: 8px 10px;
+        flex-direction: row;
+        gap: 8px;
+    }
+    .search-box.sticky #video-url {
+        padding: 10px 14px;
+        font-size: 0.9rem;
+    }
+    .search-box.sticky #download-btn {
+        width: auto;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        white-space: nowrap;
     }
     #video-url,
     #download-btn {
@@ -1135,13 +1319,24 @@ footer p {
         padding: 1rem;
         border-radius: 12px;
     }
+    .player-container.sticky-pip {
+        bottom: 16px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        border-radius: 12px;
+    }
     .player-controls {
         flex-direction: column;
         align-items: stretch;
     }
     .player-tabs {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .player-tab-btn {
+        flex: 1 1 auto;
     }
     .player-tab-btn,
     .external-yt-btn {
@@ -1211,7 +1406,15 @@ footer p {
 const configuredApiBase = document.querySelector('meta[name="api-base"]')?.content?.trim();
 const isLocalFrontend = window.location.protocol === 'file:'
     || ['localhost', '127.0.0.1'].includes(window.location.hostname);
-const API_BASE = (configuredApiBase || (isLocalFrontend ? 'http://localhost:5000' : '')).replace(/\/+$/, '');
+const API_BASE = (configuredApiBase || (window.location.protocol === 'file:' ? 'http://localhost:5000' : window.location.origin)).replace(/\/+$/, '');
+const browserSupportsVideo = (() => {
+    const video = document.createElement('video');
+    return [
+        'video/mp4; codecs="avc1.42E01E, mp4a.40.2"',
+        'video/webm; codecs="vp9, opus"',
+        'video/mp4; codecs="av01.0.05M.08, mp4a.40.2"'
+    ].some(codec => video.canPlayType(codec) !== '');
+})();
 
 async function fetchApi(path, params = {}) {
     const url = new URL(`${API_BASE}${path}`, window.location.href);
@@ -1431,7 +1634,44 @@ function SearchBox({ query, setQuery, onSearch }) {
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState(-1);
+    const [isSticky, setIsSticky] = useState(false);
     const searchBoxRef = useRef(null);
+
+    useEffect(() => {
+        let lastScrollY = window.pageYOffset;
+        let ticking = false;
+
+        const updateSticky = () => {
+            const currentScrollY = window.pageYOffset;
+            const threshold = 140;
+
+            if (currentScrollY > threshold) {
+                if (currentScrollY < lastScrollY - 4) {
+                    // Scrolling upwards -> Sticky ON
+                    setIsSticky(true);
+                } else if (currentScrollY > lastScrollY + 4) {
+                    // Scrolling downwards -> Sticky OFF
+                    setIsSticky(false);
+                }
+            } else {
+                // At page top -> Sticky OFF
+                setIsSticky(false);
+            }
+
+            lastScrollY = currentScrollY > 0 ? currentScrollY : 0;
+            ticking = false;
+        };
+
+        const onScroll = () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateSticky);
+                ticking = true;
+            }
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -1503,43 +1743,46 @@ function SearchBox({ query, setQuery, onSearch }) {
     };
 
     return (
-        <div className="search-box" ref={searchBoxRef}>
-            <div className="search-box-wrapper">
-                <input
-                    type="text"
-                    id="video-url"
-                    aria-label="Search video or paste URL"
-                    placeholder="Paste YouTube link or search video name..."
-                    value={query}
-                    onChange={(e) => {
-                        setQuery(e.target.value);
-                        setSelectedIndex(-1);
-                    }}
-                    onFocus={() => {
-                        if (suggestions.length > 0) setShowSuggestions(true);
-                    }}
-                    onKeyDown={handleKeyDown}
-                />
-                {showSuggestions && suggestions.length > 0 && (
-                    <ul className="search-suggestions-dropdown">
-                        {suggestions.map((item, idx) => (
-                            <li
-                                key={idx}
-                                className={`search-suggestion-item ${idx === selectedIndex ? 'active' : ''}`}
-                                onMouseDown={() => selectSuggestion(item)}
-                                onMouseEnter={() => setSelectedIndex(idx)}
-                            >
-                                <i className="fas fa-search"></i>
-                                <span>{item}</span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
+        <React.Fragment>
+            {isSticky && <div className="search-box-placeholder" aria-hidden="true" />}
+            <div className={`search-box ${isSticky ? 'sticky' : ''}`} ref={searchBoxRef}>
+                <div className="search-box-wrapper">
+                    <input
+                        type="text"
+                        id="video-url"
+                        aria-label="Search video or paste URL"
+                        placeholder="Paste YouTube link or search video name..."
+                        value={query}
+                        onChange={(e) => {
+                            setQuery(e.target.value);
+                            setSelectedIndex(-1);
+                        }}
+                        onFocus={() => {
+                            if (suggestions.length > 0) setShowSuggestions(true);
+                        }}
+                        onKeyDown={handleKeyDown}
+                    />
+                    {showSuggestions && suggestions.length > 0 && (
+                        <ul className="search-suggestions-dropdown">
+                            {suggestions.map((item, idx) => (
+                                <li
+                                    key={idx}
+                                    className={`search-suggestion-item ${idx === selectedIndex ? 'active' : ''}`}
+                                    onMouseDown={() => selectSuggestion(item)}
+                                    onMouseEnter={() => setSelectedIndex(idx)}
+                                >
+                                    <i className="fas fa-search"></i>
+                                    <span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+                <button id="download-btn" onClick={() => { setShowSuggestions(false); onSearch(); }}>
+                    <i className="fas fa-search"></i> Search / Fetch
+                </button>
             </div>
-            <button id="download-btn" onClick={() => { setShowSuggestions(false); onSearch(); }}>
-                <i className="fas fa-search"></i> Search / Fetch
-            </button>
-        </div>
+        </React.Fragment>
     );
 }
 
@@ -1560,37 +1803,109 @@ function CategoryTags({ activeCategory, onSelectCategory }) {
     );
 }
 
-function StatusMessage({ status, autoFetchActive, onToggleAutoFetch }) {
+function StatusMessage({ status }) {
+    if (!status || !status.text) return null;
     return (
-        <div className="status-container" style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
-            {status && status.text && (
-                <div id="status" className="status-message" style={{ color: status.color || '#555', marginBottom: '8px' }}>
-                    {status.loading && <i className="fas fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>}
-                    {status.text}
-                </div>
-            )}
-            <div className="auto-fetch-container">
-                <button
-                    type="button"
-                    className={`auto-fetch-btn ${!autoFetchActive ? 'paused' : ''}`}
-                    onClick={onToggleAutoFetch}
-                    title="Click to pause or resume continuous endless video fetching"
-                >
-                    <i className={autoFetchActive ? "fas fa-sync fa-spin" : "fas fa-pause-circle"}></i>
-                    {autoFetchActive ? " Endless Live Video Fetching: ACTIVE" : " Endless Live Video Fetching: PAUSED"}
-                </button>
+        <div className="status-container" style={{ textAlign: 'center', marginBottom: '1.4rem' }}>
+            <div id="status" className="status-message" style={{ color: status.color || '#555' }}>
+                {status.loading && <i className="fas fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>}
+                {status.text}
             </div>
         </div>
     );
 }
 
-function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNextVideo, hasPrev, hasNext, currentIndex, totalCount, onAddToPlaylist }) {
+const VideoPlayerSection = React.memo(function VideoPlayerSection({
+    selectedVideo,
+    onStatusChange,
+    onPrevVideo,
+    onNextVideo,
+    hasPrev,
+    hasNext,
+    currentIndex,
+    totalCount,
+    onAddToPlaylist,
+    continuousPlay,
+    onToggleContinuousPlay,
+    nextVideo,
+    onAutoNext
+}) {
     const [playerMode, setPlayerMode] = useState('embed');
     const [formatFilter, setFormatFilter] = useState('all');
     const [formatGroups, setFormatGroups] = useState(DEFAULT_FORMAT_GROUPS);
     const [selectedFormatId, setSelectedFormatId] = useState('video_2160_mp4');
     const [directStreamUrl, setDirectStreamUrl] = useState('');
+    const [countdown, setCountdown] = useState(null);
+    const [isStickyPlayer, setIsStickyPlayer] = useState(false);
+    const [dismissSticky, setDismissSticky] = useState(false);
     const videoRef = useRef(null);
+    const sentinelRef = useRef(null);
+    const countdownTimerRef = useRef(null);
+    const onAutoNextRef = useRef(onAutoNext);
+
+    useEffect(() => {
+        onAutoNextRef.current = onAutoNext;
+    }, [onAutoNext]);
+
+    useEffect(() => {
+        if (!selectedVideo) {
+            setIsStickyPlayer(false);
+            return;
+        }
+        setDismissSticky(false);
+
+        const target = sentinelRef.current;
+        if (!target) return;
+
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
+                setIsStickyPlayer(true);
+            } else if (entry.isIntersecting || entry.boundingClientRect.top >= 0) {
+                setIsStickyPlayer(false);
+            }
+        }, { threshold: 0 });
+
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, [selectedVideo]);
+
+    const clearCountdown = useCallback(() => {
+        if (countdownTimerRef.current) {
+            clearInterval(countdownTimerRef.current);
+            countdownTimerRef.current = null;
+        }
+        setCountdown(null);
+    }, []);
+
+    useEffect(() => {
+        clearCountdown();
+        setDirectStreamUrl('');
+    }, [selectedVideo, clearCountdown]);
+
+    const handleVideoEnded = useCallback(() => {
+        if (!continuousPlay) return;
+
+        clearCountdown();
+        let secondsLeft = 3;
+        setCountdown(secondsLeft);
+
+        countdownTimerRef.current = setInterval(() => {
+            secondsLeft -= 1;
+            if (secondsLeft <= 0) {
+                clearCountdown();
+                if (onAutoNextRef.current) {
+                    onAutoNextRef.current();
+                }
+            } else {
+                setCountdown(secondsLeft);
+            }
+        }, 1000);
+    }, [continuousPlay, clearCountdown]);
+
+    const handleVideoEndedRef = useRef(handleVideoEnded);
+    useEffect(() => {
+        handleVideoEndedRef.current = handleVideoEnded;
+    }, [handleVideoEnded]);
 
     const videoId = useMemo(() => {
         if (!selectedVideo) return null;
@@ -1601,6 +1916,97 @@ function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNext
         if (!selectedVideo) return '#';
         return videoId ? `https://www.youtube.com/watch?v=${videoId}` : selectedVideo.url;
     }, [selectedVideo, videoId]);
+
+    const embedUrl = useMemo(() => {
+        if (!videoId) return '';
+        const origin = (window.location.origin && window.location.origin !== 'null')
+            ? window.location.origin
+            : 'http://localhost:5000';
+        return `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`;
+    }, [videoId]);
+
+    const handleEmbedPlayerError = useCallback((errorCode) => {
+        if (onStatusChange) {
+            onStatusChange({
+                text: `YouTube player notice (Code ${errorCode}). You can click Direct HTML5 Stream or Watch on YouTube.`,
+                color: '#d97706',
+                loading: false
+            });
+        }
+    }, [onStatusChange]);
+
+    // Embed Mode YouTube API & PostMessage listener for auto continuous play on ended
+    useEffect(() => {
+        if (playerMode !== 'embed' || !videoId) return;
+
+        let ytPlayer = null;
+        let isMounted = true;
+        let pollInterval = null;
+
+        const handleMessage = (e) => {
+            try {
+                let data = e.data;
+                if (typeof data === 'string' && data.includes('onStateChange')) {
+                    data = JSON.parse(data);
+                }
+                if (data && (data.event === 'onStateChange' || data.info !== undefined)) {
+                    if (data.info === 0 || data.state === 0) {
+                        if (handleVideoEndedRef.current) handleVideoEndedRef.current();
+                    }
+                }
+            } catch (err) {}
+        };
+
+        window.addEventListener('message', handleMessage);
+
+        const initPlayer = () => {
+            if (!isMounted) return;
+            const iframe = document.getElementById('video-player');
+            if (iframe && window.YT && window.YT.Player) {
+                try {
+                    ytPlayer = new window.YT.Player('video-player', {
+                        events: {
+                            'onStateChange': (event) => {
+                                if (event.data === window.YT.PlayerState.ENDED) {
+                                    if (handleVideoEndedRef.current) handleVideoEndedRef.current();
+                                }
+                            },
+                            'onError': (event) => {
+                                if (isMounted) handleEmbedPlayerError(event.data);
+                            }
+                        }
+                    });
+                } catch (err) {}
+            }
+        };
+
+        if (window.YT && window.YT.Player) {
+            initPlayer();
+        } else {
+            if (!document.getElementById('yt-iframe-api-script')) {
+                const tag = document.createElement('script');
+                tag.id = 'yt-iframe-api-script';
+                tag.src = 'https://www.youtube.com/iframe_api';
+                document.head.appendChild(tag);
+            }
+            pollInterval = setInterval(() => {
+                if (window.YT && window.YT.Player) {
+                    clearInterval(pollInterval);
+                    pollInterval = null;
+                    initPlayer();
+                }
+            }, 500);
+        }
+
+        return () => {
+            isMounted = false;
+            if (pollInterval) clearInterval(pollInterval);
+            window.removeEventListener('message', handleMessage);
+            if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+                try { ytPlayer.destroy(); } catch (err) {}
+            }
+        };
+    }, [handleEmbedPlayerError, playerMode, videoId]);
 
     // Load available formats when video changes
     useEffect(() => {
@@ -1635,34 +2041,35 @@ function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNext
 
         if (playerMode === 'direct') {
             let isMounted = true;
-            onStatusChange({ text: 'Fetching direct video stream...', color: '#0066cc', loading: true });
+            if (onStatusChange) onStatusChange({ text: 'Fetching direct video stream...', color: '#0066cc', loading: true });
 
             const targetUrl = selectedVideo.url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
 
             fetchApi('/api/stream', { url: targetUrl })
                 .then(data => {
                     if (!isMounted) return;
-                    if (data.proxy_url || data.stream_url) {
-                        const primarySrc = data.proxy_url ? `${API_BASE}${data.proxy_url}` : data.stream_url;
+                    if (data.transcode_url || data.proxy_url || data.stream_url) {
+                        const streamPath = data.transcode_url || data.proxy_url;
+                        const primarySrc = streamPath ? `${API_BASE}${streamPath}` : data.stream_url;
                         setDirectStreamUrl(primarySrc);
 
                         if (videoRef.current) {
                             videoRef.current.src = primarySrc;
                             videoRef.current.play().catch(e => console.warn('Autoplay prevented:', e));
                         }
-                        onStatusChange({ text: 'Stream loaded. Press play if playback does not start automatically.', color: '#0066cc', loading: false });
+                        if (onStatusChange) onStatusChange({ text: 'Stream loaded. Press play if playback does not start automatically.', color: '#0066cc', loading: false });
                     } else {
-                        onStatusChange({ text: 'Direct stream unavailable: Could not retrieve stream link.', color: 'red', loading: false });
+                        if (onStatusChange) onStatusChange({ text: 'Direct stream unavailable: Could not retrieve stream link.', color: 'red', loading: false });
                     }
                 })
                 .catch(err => {
                     if (!isMounted) return;
-                    onStatusChange({ text: getApiErrorMessage(err), color: 'red', loading: false });
+                    if (onStatusChange) onStatusChange({ text: getApiErrorMessage(err), color: 'red', loading: false });
                 });
 
             return () => { isMounted = false; };
         }
-    }, [playerMode, selectedVideo, videoId, onStatusChange]);
+    }, [playerMode, selectedVideo, videoId]);
 
     const filterFormatGroups = useMemo(() => {
         if (formatFilter === 'all') return formatGroups;
@@ -1687,7 +2094,8 @@ function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNext
     if (!selectedVideo) return null;
 
     const handleVideoError = () => {
-        onStatusChange({ text: 'Direct playback failed. Please use YouTube Player or Watch on YouTube.', color: 'red', loading: false });
+        onStatusChange({ text: 'Direct stream unavailable. Switching to YouTube Player...', color: '#0066cc', loading: false });
+        setPlayerMode('embed');
     };
 
     const handleVideoPlaying = () => {
@@ -1715,39 +2123,71 @@ function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNext
         link.remove();
     };
 
-    const embedUrl = videoId
-        ? `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`
-        : '';
-
     return (
         <div id="video-info" className="video-info">
-            <div className="player-container" id="player-wrapper">
-                {playerMode === 'embed' ? (
-                    <iframe
-                        key={videoId}
-                        id="video-player"
-                        src={embedUrl}
-                        allowFullScreen
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                    ></iframe>
-                ) : (
-                    <video
-                        ref={videoRef}
-                        id="html5-player"
-                        src={directStreamUrl}
-                        controls
-                        autoPlay
-                        playsInline
-                        preload="metadata"
-                        style={{ display: 'block', width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, background: '#000', borderRadius: '10px' }}
-                        onError={handleVideoError}
-                        onPlaying={handleVideoPlaying}
-                        onEnded={() => {
-                            if (hasNext && onNextVideo) onNextVideo();
-                        }}
-                    ></video>
+            <div ref={sentinelRef} className="player-sentinel" style={{ position: 'relative', width: '100%' }}>
+                {isStickyPlayer && !dismissSticky && (
+                    <div className="player-container-placeholder" style={{ width: '100%', paddingTop: '56.25%', marginBottom: '1.4rem', borderRadius: '12px', background: '#0f172a' }} aria-hidden="true" />
                 )}
+                <div
+                    className={`player-container ${isStickyPlayer && !dismissSticky ? 'sticky-pip' : ''}`}
+                    id="player-wrapper"
+                >
+                    {isStickyPlayer && !dismissSticky && (
+                        <div className="sticky-pip-overlay">
+                            <span className="sticky-pip-title" title={selectedVideo.title}>
+                                <i className="fas fa-play-circle" style={{ color: '#00c853', marginRight: '6px' }}></i>
+                                {selectedVideo.title}
+                            </span>
+                            <div className="sticky-pip-actions">
+                                <button
+                                    type="button"
+                                    className="sticky-pip-btn"
+                                    title="Expand back to main player"
+                                    onClick={() => {
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                >
+                                    <i className="fas fa-expand-alt"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="sticky-pip-btn close"
+                                    title="Close Sticky MiniPlayer"
+                                    onClick={() => setDismissSticky(true)}
+                                >
+                                    <i className="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                    {playerMode === 'embed' ? (
+                        <iframe
+                            key={videoId}
+                            id="video-player"
+                            src={embedUrl}
+                            title={selectedVideo.title || "YouTube Video Player"}
+                            allowFullScreen
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        ></iframe>
+                    ) : (
+                        <video
+                            key={videoId}
+                            ref={videoRef}
+                            id="html5-player"
+                            src={directStreamUrl || undefined}
+                            poster={selectedVideo.thumbnail || undefined}
+                            controls
+                            autoPlay
+                            playsInline
+                            preload="metadata"
+                            style={{ display: 'block', width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, background: '#000', borderRadius: '10px' }}
+                            onError={directStreamUrl ? handleVideoError : undefined}
+                            onPlaying={handleVideoPlaying}
+                            onEnded={handleVideoEnded}
+                        ></video>
+                    )}
+                </div>
             </div>
 
             <div className="player-controls">
@@ -1765,6 +2205,15 @@ function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNext
                         onClick={() => setPlayerMode('direct')}
                     >
                         <i className="fas fa-play-circle"></i> Direct HTML5 Stream
+                    </button>
+                    <button
+                        type="button"
+                        className={`player-tab-btn continuous-btn ${continuousPlay ? 'active' : ''}`}
+                        onClick={onToggleContinuousPlay}
+                        title={continuousPlay ? "Continuous Video Play: ACTIVE (Auto-plays next video when finished)" : "Continuous Video Play: PAUSED"}
+                    >
+                        <i className={continuousPlay ? "fas fa-sync fa-spin" : "fas fa-play-circle"}></i>
+                        Continuous Play: {continuousPlay ? 'ON' : 'OFF'}
                     </button>
                 </div>
 
@@ -1803,9 +2252,36 @@ function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNext
                 </a>
             </div>
 
-            <div className="player-notice" id="player-notice">
-                <i className="fas fa-info-circle"></i> If YouTube embed shows "Video Unavailable" due to YouTube embed restrictions, click <strong>Direct HTML5 Stream</strong> or <strong>Watch on YouTube</strong>.
-            </div>
+            {countdown !== null ? (
+                <div className="player-notice continuous-play-notice" style={{ background: '#f0fdf4', borderColor: '#86efac', color: '#166534', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <div>
+                        <i className="fas fa-forward fa-spin" style={{ color: '#16a34a', marginRight: '8px' }}></i>
+                        <strong>Continuous Play:</strong> Playing next video in <strong>{countdown}s</strong>: <em>{nextVideo ? nextVideo.title : 'Loading next video...'}</em>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
+                        <button
+                            type="button"
+                            className="add-playlist-btn"
+                            style={{ background: '#16a34a', color: '#fff', borderColor: '#16a34a' }}
+                            onClick={() => { clearCountdown(); if (onAutoNext) onAutoNext(); }}
+                        >
+                            Play Now
+                        </button>
+                        <button
+                            type="button"
+                            className="add-playlist-btn"
+                            style={{ background: '#cbd5e1', color: '#0f172a', borderColor: '#cbd5e1' }}
+                            onClick={clearCountdown}
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <div className="player-notice" id="player-notice">
+                    <i className="fas fa-info-circle"></i> {continuousPlay ? 'Continuous Video Play is ON. Next video will auto-play when this video finishes.' : 'If YouTube embed shows "Video Unavailable" due to YouTube embed restrictions, click Direct HTML5 Stream or Watch on YouTube.'}
+                </div>
+            )}
 
             <div className="details">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
@@ -1851,7 +2327,7 @@ function VideoPlayerSection({ selectedVideo, onStatusChange, onPrevVideo, onNext
             </div>
         </div>
     );
-}
+});
 
 function VideoCard({ video, onSelect, onAddToPlaylist }) {
     const videoId = video.id || extractVideoId(video.url);
@@ -1928,7 +2404,7 @@ function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSe
             if (entries.some(entry => entry.isIntersecting)) {
                 onLoadMore();
             }
-        }, { rootMargin: '1200px 0px' });
+        }, { rootMargin: '2000px 0px' });
 
         const node = triggerRef.current;
         if (node) observer.observe(node);
@@ -1957,6 +2433,9 @@ function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSe
                                 onAddToPlaylist={onAddToPlaylist}
                             />
                         ))}
+                        {isLoadingMore && (
+                            Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={`more-skeleton-${i}`} />)
+                        )}
                         <button
                             ref={triggerRef}
                             type="button"
@@ -1964,7 +2443,11 @@ function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSe
                             disabled={isLoadingMore}
                             onClick={onLoadMore}
                         >
-                            {isLoadingMore ? 'Fetching countlessly…' : 'Scroll to fetch more videos'}
+                            {isLoadingMore ? (
+                                <span><i className="fas fa-sync fa-spin" style={{ marginRight: '8px' }}></i> Fetching countlessly videos endlessly…</span>
+                            ) : (
+                                <span><i className="fas fa-infinity" style={{ marginRight: '8px' }}></i> Countless Endless Stream (Scroll for more)</span>
+                            )}
                         </button>
                     </>
                 ) : (
@@ -2174,31 +2657,24 @@ function App() {
     const [showPlaylistsModal, setShowPlaylistsModal] = useState(false);
     const [playlistVideoToAdd, setPlaylistVideoToAdd] = useState(null);
 
-    // Navigation Index
-    const currentVideoIndex = useMemo(() => {
-        if (!selectedVideo || !videos || videos.length === 0) return -1;
-        const selId = selectedVideo.id || extractVideoId(selectedVideo.url);
-        return videos.findIndex(v => (v.id || extractVideoId(v.url)) === selId);
-    }, [selectedVideo, videos]);
-
-    const hasPrev = currentVideoIndex > 0;
-    const hasNext = currentVideoIndex >= 0 && currentVideoIndex < videos.length - 1;
-
-    const handlePrevVideo = () => {
-        if (hasPrev) {
-            const prevVid = videos[currentVideoIndex - 1];
-            setSelectedVideo(prevVid);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Continuous Play State & Persistence
+    const [continuousPlay, setContinuousPlay] = useState(() => {
+        try {
+            const saved = localStorage.getItem('eutube_continuous_play');
+            if (saved !== null) return JSON.parse(saved);
+        } catch (e) {
+            console.warn('Failed to load continuousPlay setting:', e);
         }
-    };
+        return true;
+    });
 
-    const handleNextVideo = () => {
-        if (hasNext) {
-            const nextVid = videos[currentVideoIndex + 1];
-            setSelectedVideo(nextVid);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+    useEffect(() => {
+        try {
+            localStorage.setItem('eutube_continuous_play', JSON.stringify(continuousPlay));
+        } catch (e) {
+            console.warn('Failed to save continuousPlay setting:', e);
         }
-    };
+    }, [continuousPlay]);
 
     // Playlist Operations
     const handleCreatePlaylist = (name) => {
@@ -2249,39 +2725,12 @@ function App() {
     };
 
     // Continuous Endless Fetch State & Refs
-    const [autoFetchActive, setAutoFetchActive] = useState(true);
-    const [continuation, setContinuationState] = useState(null);
-    const [listingType, setListingTypeState] = useState('category'); // 'category' or 'search'
-    const [listingValue, setListingValueState] = useState('trending');
-
     const continuationRef = useRef(null);
     const listingTypeRef = useRef('category');
     const listingValueRef = useRef('trending');
-    const autoFetchActiveRef = useRef(true);
     const isFetchingRef = useRef(false);
     const currentCategoryIdxRef = useRef(0);
     const seenVideoIds = useRef(new Set());
-
-    const setContinuation = (val) => {
-        continuationRef.current = val;
-        setContinuationState(val);
-    };
-
-    const setListingType = (val) => {
-        listingTypeRef.current = val;
-        setListingTypeState(val);
-    };
-
-    const setListingValue = (val) => {
-        listingValueRef.current = val;
-        setListingValueState(val);
-    };
-
-    const toggleAutoFetch = () => {
-        const nextVal = !autoFetchActiveRef.current;
-        autoFetchActiveRef.current = nextVal;
-        setAutoFetchActive(nextVal);
-    };
 
     const updateStatus = useCallback((st) => {
         setStatus(st);
@@ -2299,65 +2748,66 @@ function App() {
 
     // Endless Continuous Next Batch Fetcher
     const fetchNextBatch = useCallback(async () => {
-        if (isFetchingRef.current || !autoFetchActiveRef.current) return;
+        if (isFetchingRef.current) return [];
         isFetchingRef.current = true;
         setIsLoadingMore(true);
 
         try {
-            let endpoint = '/api/trending';
-            let params = {};
-            const curCont = continuationRef.current;
-            const curType = listingTypeRef.current;
-            const curVal = listingValueRef.current;
+            let accumulatedVideos = [];
+            let attempts = 0;
 
-            if (curType === 'search') {
-                endpoint = '/api/info';
-                if (curCont) {
-                    params = { url: curVal, continuation: curCont };
+            while (accumulatedVideos.length < 12 && attempts < 4) {
+                attempts++;
+                let endpoint = '/api/trending';
+                let params = {};
+                const curCont = continuationRef.current;
+                const curType = listingTypeRef.current;
+                const curVal = listingValueRef.current;
+
+                if (curType === 'search') {
+                    endpoint = '/api/info';
+                    if (curCont) {
+                        params = { url: curVal, continuation: curCont };
+                    } else {
+                        currentCategoryIdxRef.current = (currentCategoryIdxRef.current + 1) % CATEGORIES.length;
+                        const nextCat = CATEGORIES[currentCategoryIdxRef.current];
+                        listingTypeRef.current = 'category';
+                        listingValueRef.current = nextCat.id;
+                        setActiveCategory(nextCat.id);
+                        setHeadingText(`${nextCat.name} Videos & Endless Mix`);
+                        endpoint = '/api/trending';
+                        params = { category: nextCat.id };
+                    }
                 } else {
-                    // Search tokens finished: switch to endless category rotation
-                    currentCategoryIdxRef.current = (currentCategoryIdxRef.current + 1) % CATEGORIES.length;
-                    const nextCat = CATEGORIES[currentCategoryIdxRef.current];
-                    setListingType('category');
-                    setListingValue(nextCat.id);
-                    setActiveCategory(nextCat.id);
-                    setHeadingText(`${nextCat.name} Videos`);
-                    endpoint = '/api/trending';
-                    params = { category: nextCat.id };
+                    if (curCont) {
+                        params = { category: curVal, continuation: curCont };
+                    } else {
+                        currentCategoryIdxRef.current = (currentCategoryIdxRef.current + 1) % CATEGORIES.length;
+                        const nextCat = CATEGORIES[currentCategoryIdxRef.current];
+                        listingValueRef.current = nextCat.id;
+                        setActiveCategory(nextCat.id);
+                        setHeadingText(`${nextCat.name} Videos & Endless Mix`);
+                        endpoint = '/api/trending';
+                        params = { category: nextCat.id };
+                    }
                 }
-            } else {
-                // Category mode
-                if (curCont) {
-                    params = { category: curVal, continuation: curCont };
-                } else {
-                    // Category tokens finished: advance to next category seamlessly!
-                    currentCategoryIdxRef.current = (currentCategoryIdxRef.current + 1) % CATEGORIES.length;
-                    const nextCat = CATEGORIES[currentCategoryIdxRef.current];
-                    setListingValue(nextCat.id);
-                    setActiveCategory(nextCat.id);
-                    setHeadingText(`${nextCat.name} Videos`);
-                    endpoint = '/api/trending';
-                    params = { category: nextCat.id };
+
+                const data = await fetchApi(endpoint, params);
+                continuationRef.current = data.continuation || null;
+
+                const freshVideos = filterNewVideos(data.results || []);
+                if (freshVideos.length > 0) {
+                    accumulatedVideos.push(...freshVideos);
                 }
             }
 
-            const data = await fetchApi(endpoint, params);
-            const newVideos = filterNewVideos(data.results || []);
-
-            if (newVideos.length > 0) {
-                setVideos(prev => {
-                    const total = prev.length + newVideos.length;
-                    setStatus({
-                        text: `Loaded ${total} videos countlessly — continuous live fetching active`,
-                        color: '#00c853',
-                        loading: true
-                    });
-                    return [...prev, ...newVideos];
-                });
+            if (accumulatedVideos.length > 0) {
+                setVideos(prev => [...prev, ...accumulatedVideos]);
             }
-            setContinuation(data.continuation || null);
+            return accumulatedVideos;
         } catch (err) {
-            console.warn('Continuous auto-fetch error:', err);
+            console.warn('Countless auto-fetch error:', err);
+            return [];
         } finally {
             setIsLoadingMore(false);
             isFetchingRef.current = false;
@@ -2369,10 +2819,10 @@ function App() {
         setActiveCategory(catId);
         setHeadingText(`${catName} Videos`);
         setIsLoading(true);
-        setStatus({ text: 'Fetching endless videos from YouTube...', color: '#555', loading: true });
+        setStatus({ text: 'Fetching videos from YouTube...', color: '#555', loading: true });
         setSelectedVideo(null);
-        setListingType('category');
-        setListingValue(catId);
+        listingTypeRef.current = 'category';
+        listingValueRef.current = catId;
         seenVideoIds.current.clear();
 
         const idx = CATEGORIES.findIndex(c => c.id === catId);
@@ -2382,18 +2832,12 @@ function App() {
             const data = await fetchApi('/api/trending', { category: catId });
             const newVideos = filterNewVideos(data.results || []);
             setVideos(newVideos);
-            setContinuation(data.continuation || null);
-            setIsLoading(false);
-
             if (newVideos.length > 0) {
-                setStatus({
-                    text: `Loaded ${newVideos.length} videos countlessly — continuous live fetching active`,
-                    color: '#00c853',
-                    loading: true
-                });
-            } else {
-                setStatus({ text: 'No videos found.', color: '#555', loading: false });
+                setSelectedVideo(newVideos[0]);
             }
+            continuationRef.current = data.continuation || null;
+            setIsLoading(false);
+            setStatus({ text: '', color: '#00c853', loading: false });
         } catch (err) {
             setIsLoading(false);
             setVideos([]);
@@ -2401,21 +2845,63 @@ function App() {
         }
     }, [filterNewVideos]);
 
+    // Navigation Index
+    const currentVideoIndex = useMemo(() => {
+        if (!selectedVideo || !videos || videos.length === 0) return -1;
+        const selId = selectedVideo.id || extractVideoId(selectedVideo.url);
+        return videos.findIndex(v => (v.id || extractVideoId(v.url)) === selId);
+    }, [selectedVideo, videos]);
+
+    const hasPrev = currentVideoIndex > 0;
+    const hasNext = currentVideoIndex >= 0 && currentVideoIndex < videos.length - 1;
+
+    const nextVideo = useMemo(() => {
+        if (!videos || videos.length === 0 || currentVideoIndex < 0) return null;
+        if (hasNext) return videos[currentVideoIndex + 1];
+        return videos[0] || null;
+    }, [videos, currentVideoIndex, hasNext]);
+
+    const handlePrevVideo = () => {
+        if (hasPrev) {
+            const prevVid = videos[currentVideoIndex - 1];
+            setSelectedVideo(prevVid);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const handleNextVideo = () => {
+        if (hasNext) {
+            const nextVid = videos[currentVideoIndex + 1];
+            setSelectedVideo(nextVid);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const handleAutoNext = useCallback(async () => {
+        if (hasNext) {
+            const nextVid = videos[currentVideoIndex + 1];
+            setSelectedVideo(nextVid);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (videos && videos.length > 0) {
+            setStatus({ text: 'Continuous Play: Fetching next video...', color: '#00c853', loading: true });
+            await fetchNextBatch();
+            setVideos(prevVideos => {
+                if (currentVideoIndex >= 0 && currentVideoIndex + 1 < prevVideos.length) {
+                    const nextVid = prevVideos[currentVideoIndex + 1];
+                    setSelectedVideo(nextVid);
+                } else if (prevVideos.length > 0) {
+                    setSelectedVideo(prevVideos[0]);
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return prevVideos;
+            });
+        }
+    }, [hasNext, videos, currentVideoIndex, fetchNextBatch]);
+
     // Initial Fetch when website opens
     useEffect(() => {
         loadCategoryVideos('trending', 'Trending');
     }, [loadCategoryVideos]);
-
-    // Endless Continuous Fetch Interval Loop
-    useEffect(() => {
-        const timer = setInterval(() => {
-            if (autoFetchActiveRef.current && !isLoading && !isFetchingRef.current) {
-                fetchNextBatch();
-            }
-        }, 300);
-
-        return () => clearInterval(timer);
-    }, [isLoading, fetchNextBatch]);
 
     // Perform Search
     const handleSearch = async (queryOverride) => {
@@ -2428,8 +2914,8 @@ function App() {
         setStatus({ text: 'Searching YouTube...', color: '#555', loading: true });
         setSelectedVideo(null);
         setIsLoading(true);
-        setListingType('search');
-        setListingValue(query);
+        listingTypeRef.current = 'search';
+        listingValueRef.current = query;
         seenVideoIds.current.clear();
 
         try {
@@ -2438,15 +2924,13 @@ function App() {
             if (data.is_search) {
                 const newVideos = filterNewVideos(data.results || []);
                 setVideos(newVideos);
-                setContinuation(data.continuation || null);
+                if (newVideos.length > 0) {
+                    setSelectedVideo(newVideos[0]);
+                }
+                continuationRef.current = data.continuation || null;
                 setHeadingText(`Search Results for "${query}"`);
                 setIsLoading(false);
-
-                setStatus({
-                    text: `Loaded ${newVideos.length} results countlessly — continuous live fetching active`,
-                    color: '#00c853',
-                    loading: true
-                });
+                setStatus({ text: '', color: '#00c853', loading: false });
             } else {
                 setIsLoading(false);
                 setVideos([]);
@@ -2469,13 +2953,18 @@ function App() {
 
     const handleSelectVideo = (video) => {
         setSelectedVideo(video);
-        setStatus({ text: 'Video loaded! Stream above or choose a format to download below:', color: '#28a745', loading: false });
+        setStatus({ text: 'Playing video in YouTube player container!', color: '#00c853', loading: false });
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     return (
         <div className="container">
             <style dangerouslySetInnerHTML={{ __html: APP_STYLES }} />
+            {window.location.protocol === 'file:' && (
+                <div role="alert" style={{ marginBottom: '1rem', padding: '12px 16px', border: '1px solid #f59e0b', borderRadius: '10px', background: '#fffbeb', color: '#92400e' }}>
+                    YouTube blocks embedded playback when this page is opened as a local file. Run <strong>start_server.cmd</strong>, then open <a href="http://localhost:5000">http://localhost:5000</a>.
+                </div>
+            )}
             <Header
                 playlistsCount={playlists.length}
                 onOpenPlaylists={() => setShowPlaylistsModal(true)}
@@ -2485,11 +2974,12 @@ function App() {
                 activeCategory={activeCategory}
                 onSelectCategory={(cat) => loadCategoryVideos(cat.id, cat.name)}
             />
-            <StatusMessage
-                status={status}
-                autoFetchActive={autoFetchActive}
-                onToggleAutoFetch={toggleAutoFetch}
-            />
+            <StatusMessage status={status} />
+            {selectedVideo && !browserSupportsVideo && (
+                <div role="alert" style={{ marginBottom: '1rem', padding: '12px 16px', border: '1px solid #f59e0b', borderRadius: '10px', background: '#fffbeb', color: '#92400e' }}>
+                    This browser reports no support for common YouTube video codecs (H.264/AVC, VP9, or AV1). Videos cannot play here until media codec support is enabled or you open EuTube in a browser that supports them.
+                </div>
+            )}
             <VideoPlayerSection
                 selectedVideo={selectedVideo}
                 onStatusChange={updateStatus}
@@ -2500,6 +2990,10 @@ function App() {
                 currentIndex={currentVideoIndex}
                 totalCount={videos ? videos.length : 0}
                 onAddToPlaylist={(vid) => setPlaylistVideoToAdd(vid)}
+                continuousPlay={continuousPlay}
+                onToggleContinuousPlay={() => setContinuousPlay(prev => !prev)}
+                nextVideo={nextVideo}
+                onAutoNext={handleAutoNext}
             />
             <VideoGrid
                 heading={headingText}

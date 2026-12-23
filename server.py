@@ -8,8 +8,10 @@ import json
 import re
 import time
 import threading
+import subprocess
 import imageio_ffmpeg
 import mimetypes
+import urllib.parse
 
 mimetypes.add_type('application/javascript', '.jsx')
 
@@ -17,8 +19,8 @@ app = Flask(__name__, static_folder='.', static_url_path='')
 
 FFMPEG_EXE = imageio_ffmpeg.get_ffmpeg_exe()
 SEARCH_PAGE_SIZE = 50
-SEARCH_TIMEOUT_SECONDS = 4
-SEARCH_REQUEST_TIMEOUT_SECONDS = 2.5
+SEARCH_TIMEOUT_SECONDS = 10
+SEARCH_REQUEST_TIMEOUT_SECONDS = 7.0
 
 # In-memory TTL Cache
 CACHE = {}
@@ -48,108 +50,9 @@ def after_request(response):
     response.headers.add('Access-Control-Expose-Headers', 'Content-Disposition,Content-Range,Content-Length,Accept-Ranges')
     return response
 
-INDEX_HTML = """<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="api-base" content="">
-    <meta name="theme-color" content="#dc2626">
-    <title>EuTube</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23dc2626'/%3E%3Cpath d='M26 18v28l22-14z' fill='white'/%3E%3C/svg%3E">
-    <link rel="manifest" href="/manifest.json">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="EuTube">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="/icon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW reg error:', err));
-            });
-        }
-    </script>
-</head>
-<body>
-    <div id="root"></div>
-    <div id="copyright-splash" role="status" aria-live="polite">
-        <main>
-            <p>The website was developed by Eugene Onyango. Copyright &copy; 2026.</p>
-        </main>
-    </div>
-    <style>
-        #copyright-splash {
-            position: fixed;
-            inset: 0;
-            z-index: 99999;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-            background: #f8fafc;
-            color: #0f172a;
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            animation: copyright-splash-fade-in 0.45s ease-out both;
-        }
-        #copyright-splash main {
-            width: min(100%, 680px);
-            padding: clamp(32px, 8vw, 64px);
-            border: 1px solid #e2e8f0;
-            border-top: 6px solid #dc2626;
-            border-radius: 16px;
-            background: #fff;
-            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
-            text-align: center;
-            animation: copyright-card-enter 0.65s cubic-bezier(0.2, 0.75, 0.25, 1) both;
-        }
-        #copyright-splash p {
-            margin: 0;
-            font-size: clamp(1.15rem, 4vw, 1.6rem);
-            font-weight: 600;
-            line-height: 1.6;
-            animation: copyright-text-enter 0.55s 0.18s ease-out both;
-        }
-        @keyframes copyright-splash-fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes copyright-card-enter {
-            from { opacity: 0; transform: translateY(22px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes copyright-text-enter {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            #copyright-splash,
-            #copyright-splash main,
-            #copyright-splash p {
-                animation: none;
-            }
-        }
-    </style>
-    <script>
-        window.addEventListener('load', () => {
-            window.setTimeout(() => {
-                document.getElementById('copyright-splash')?.remove();
-            }, 2000);
-        }, { once: true });
-    </script>
-    <script type="text/babel" src="App.jsx"></script>
-</body>
-</html>"""
-
 @app.route('/')
 def index():
-    return INDEX_HTML
+    return send_file('index.html')
 
 def extract_video_id(url):
     if not url:
@@ -169,6 +72,68 @@ def extract_video_id(url):
 
 def fast_youtube_search(query, continuation_token=None, max_results=SEARCH_PAGE_SIZE):
     cache_suffix = continuation_token or 'first'
+def parse_vr(vr):
+    v_id = vr.get('videoId')
+    if not v_id or len(v_id) != 11:
+        return None
+    title_runs = vr.get('title', {}).get('runs', [])
+    title = title_runs[0].get('text') if title_runs else (vr.get('title', {}).get('simpleText') or 'Unknown Title')
+    duration = vr.get('lengthText', {}).get('simpleText') or 'N/A'
+    owner_runs = vr.get('ownerText', {}).get('runs', []) or vr.get('shortBylineText', {}).get('runs', [])
+    uploader = owner_runs[0].get('text') if owner_runs else 'YouTube Channel'
+    views = vr.get('viewCountText', {}).get('simpleText') or ''
+    thumbs = vr.get('thumbnail', {}).get('thumbnails', [])
+    thumb = thumbs[-1].get('url') if thumbs else f'https://i.ytimg.com/vi/{v_id}/hqdefault.jpg'
+    return {
+        'id': v_id,
+        'title': title,
+        'thumbnail': thumb,
+        'duration': duration,
+        'uploader': uploader,
+        'views': views,
+        'url': f'https://www.youtube.com/watch?v={v_id}'
+    }
+
+def parse_lockup(lvm):
+    v_id = lvm.get('contentId') or lvm.get('identifier')
+    if not v_id or len(v_id) != 11:
+        match = re.search(r'[0-9A-Za-z_-]{11}', str(lvm))
+        if match:
+            v_id = match.group(0)
+    if not v_id or len(v_id) != 11:
+        return None
+    title = 'YouTube Video'
+    metadata = lvm.get('metadata', {}).get('lockupMetadataViewModel', {})
+    title_text = metadata.get('title', {}).get('content')
+    if title_text:
+        title = title_text
+    duration = 'N/A'
+    for overlay in lvm.get('overlays', []):
+        time_text = overlay.get('thumbnailOverlayTimeStatusRenderer', {}).get('text', {}).get('simpleText')
+        if time_text:
+            duration = time_text
+            break
+    uploader = 'YouTube Channel'
+    byline = metadata.get('metadata', {}).get('contentMetadataViewModel', {}).get('metadataRows', [])
+    if byline:
+        for row in byline:
+            parts = row.get('metadataParts', [])
+            if parts and parts[0].get('text', {}).get('content'):
+                uploader = parts[0]['text']['content']
+                break
+    thumb = f'https://i.ytimg.com/vi/{v_id}/hqdefault.jpg'
+    return {
+        'id': v_id,
+        'title': title,
+        'thumbnail': thumb,
+        'duration': duration,
+        'uploader': uploader,
+        'views': '',
+        'url': f'https://www.youtube.com/watch?v={v_id}'
+    }
+
+def fast_youtube_search(query, continuation_token=None, max_results=SEARCH_PAGE_SIZE):
+    cache_suffix = continuation_token or 'first'
     cached = get_from_cache(f"search:{query.lower()}:{cache_suffix}:{max_results}")
     if cached:
         return cached
@@ -179,34 +144,25 @@ def fast_youtube_search(query, continuation_token=None, max_results=SEARCH_PAGE_
 
     def extract_videos(data):
         if isinstance(data, dict):
-            if 'videoRenderer' in data:
-                vr = data['videoRenderer']
-                v_id = vr.get('videoId')
-                if v_id and v_id not in seen_ids and len(results) < max_results:
-                    seen_ids.add(v_id)
-                    title_runs = vr.get('title', {}).get('runs', [])
-                    title = title_runs[0].get('text') if title_runs else 'Unknown Title'
-                    duration = vr.get('lengthText', {}).get('simpleText') or 'N/A'
-                    owner_runs = vr.get('ownerText', {}).get('runs', [])
-                    uploader = owner_runs[0].get('text') if owner_runs else 'YouTube Channel'
-                    views = vr.get('viewCountText', {}).get('simpleText') or ''
-                    thumbs = vr.get('thumbnail', {}).get('thumbnails', [])
-                    thumb = thumbs[-1].get('url') if thumbs else f'https://i.ytimg.com/vi/{v_id}/hqdefault.jpg'
-
-                    results.append({
-                        'id': v_id,
-                        'title': title,
-                        'thumbnail': thumb,
-                        'duration': duration,
-                        'uploader': uploader,
-                        'views': views,
-                        'url': f'https://www.youtube.com/watch?v={v_id}'
-                    })
-            else:
-                for k, v in data.items():
-                    extract_videos(v)
+            for key in ['videoRenderer', 'gridVideoRenderer', 'compactVideoRenderer', 'playlistVideoRenderer']:
+                if key in data and len(results) < max_results:
+                    item = parse_vr(data[key])
+                    if item and item['id'] not in seen_ids:
+                        seen_ids.add(item['id'])
+                        results.append(item)
+            if 'lockupViewModel' in data and len(results) < max_results:
+                item = parse_lockup(data['lockupViewModel'])
+                if item and item['id'] not in seen_ids:
+                    seen_ids.add(item['id'])
+                    results.append(item)
+            for k, v in data.items():
+                if len(results) >= max_results:
+                    break
+                extract_videos(v)
         elif isinstance(data, list):
             for item in data:
+                if len(results) >= max_results:
+                    break
                 extract_videos(item)
 
     def find_continuation_token(data):
@@ -420,6 +376,8 @@ def stream():
         'quiet': True,
         'no_warnings': True,
         'no_color': True,
+        'nocheckcertificate': True,
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'ffmpeg_location': FFMPEG_EXE,
     }
 
@@ -428,39 +386,170 @@ def stream():
             info = ydl.extract_info(target_url, download=False)
             formats = info.get('formats', [])
 
-            # 1. Look for combined video + audio
+            def choose_source(candidates):
+                smaller = [
+                    f for f in candidates
+                    if f.get('height') and f.get('height') <= 480
+                ]
+                return max(
+                    smaller or candidates,
+                    key=lambda f: (f.get('height') or 0, f.get('tbr') or f.get('abr') or 0),
+                    default=None
+                )
+
             combined_formats = [
                 f for f in formats
                 if f.get('vcodec') not in (None, 'none')
                 and f.get('acodec') not in (None, 'none')
                 and f.get('url')
             ]
-
-            # 2. Look for best video stream
-            video_formats = [
-                f for f in formats
-                if f.get('vcodec') not in (None, 'none')
-                and f.get('url')
+            progressive_formats = [
+                f for f in combined_formats
+                if not str(f.get('protocol') or '').startswith('m3u')
             ]
-            video_formats.sort(key=lambda f: (f.get('height') or 0, f.get('tbr') or 0, f.get('fps') or 0), reverse=True)
+            candidates = progressive_formats or combined_formats
+            video_format = choose_source(candidates)
+            audio_format = None
 
-            best_format = combined_formats[0] if combined_formats else (video_formats[0] if video_formats else None)
-            stream_url = best_format.get('url') if best_format else info.get('url')
+            if progressive_formats:
+                mp4_formats = [
+                    f for f in progressive_formats
+                    if str(f.get('ext') or '').lower() == 'mp4'
+                ]
+                direct_format = choose_source(mp4_formats or progressive_formats)
+                if direct_format and direct_format.get('url'):
+                    data = {
+                        'proxy_url': f"/api/proxy_stream?{urllib.parse.urlencode({'url': direct_format['url']})}",
+                        'title': info.get('title'),
+                        'id': info.get('id') or v_id
+                    }
+                    set_in_cache(f"stream:{target_url}", data)
+                    return jsonify(data)
 
-            if stream_url:
-                proxy_url = f"/api/proxy_stream?url={urllib.parse.quote(stream_url)}"
-                data = {
-                    'stream_url': stream_url,
-                    'proxy_url': proxy_url,
-                    'title': info.get('title'),
-                    'id': info.get('id') or v_id
-                }
-                set_in_cache(f"stream:{target_url}", data)
-                return jsonify(data)
-            else:
-                return jsonify({"error": "No streamable format found for this video"}), 404
+            if not video_format:
+                video_formats = [
+                    f for f in formats
+                    if f.get('vcodec') not in (None, 'none') and f.get('url')
+                ]
+                progressive_video_formats = [
+                    f for f in video_formats
+                    if not str(f.get('protocol') or '').startswith('m3u')
+                ]
+                video_format = choose_source(progressive_video_formats or video_formats)
+                audio_formats = [
+                    f for f in formats
+                    if f.get('vcodec') == 'none'
+                    and f.get('acodec') not in (None, 'none')
+                    and f.get('url')
+                ]
+                audio_format = max(
+                    audio_formats,
+                    key=lambda f: f.get('abr') or f.get('tbr') or 0,
+                    default=None
+                )
+
+            if not video_format:
+                fallback_url = info.get('url')
+                if fallback_url:
+                    video_format = {'url': fallback_url}
+                else:
+                    return jsonify({"error": "No video stream found to transcode"}), 404
+
+            source_params = {'url': video_format['url']}
+            if audio_format:
+                source_params['audio_url'] = audio_format['url']
+
+            data = {
+                'transcode_url': f"/api/transcode_stream?{urllib.parse.urlencode(source_params)}",
+                'title': info.get('title'),
+                'id': info.get('id') or v_id
+            }
+            set_in_cache(f"stream:{target_url}", data)
+            return jsonify(data)
     except Exception as e:
         return jsonify({"error": clean_error_message(e)}), 500
+
+@app.route('/api/transcode_stream')
+def transcode_stream():
+    source_url = request.args.get('url', '').strip()
+    audio_url = request.args.get('audio_url', '').strip()
+
+    def is_supported_source(url):
+        parsed_url = urllib.parse.urlparse(url)
+        hostname = (parsed_url.hostname or '').lower()
+        return parsed_url.scheme == 'https' and (
+            hostname == 'googlevideo.com' or hostname.endswith('.googlevideo.com')
+        )
+
+    if not is_supported_source(source_url) or (audio_url and not is_supported_source(audio_url)):
+        return jsonify({"error": "Unsupported video stream URL"}), 400
+
+    command = [
+        FFMPEG_EXE,
+        '-hide_banner',
+        '-loglevel', 'error',
+        '-user_agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        '-referer', 'https://www.youtube.com/',
+        '-i', source_url
+    ]
+    if audio_url:
+        command.extend(['-i', audio_url])
+    command.extend([
+        '-map', '0:v:0',
+        '-map', '1:a:0?' if audio_url else '0:a:0?',
+        '-sn',
+        '-dn',
+        '-c:v', 'libvpx',
+        '-deadline', 'realtime',
+        '-cpu-used', '8',
+        '-crf', '38',
+        '-b:v', '0',
+        '-threads', '2',
+        '-c:a', 'libvorbis',
+        '-q:a', '3',
+        '-f', 'webm',
+        '-live', '1',
+        '-cluster_time_limit', '1000',
+        '-flush_packets', '1',
+        'pipe:1'
+    ])
+
+    try:
+        process = subprocess.Popen(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL
+        )
+    except OSError as error:
+        return jsonify({"error": f"Could not start video transcoder: {clean_error_message(error)}"}), 500
+
+    first_chunk = process.stdout.read1(4096)
+    if not first_chunk:
+        process.wait()
+        return jsonify({"error": "Video transcoding failed before playback started"}), 502
+
+    def generate():
+        try:
+            yield first_chunk
+            while True:
+                chunk = process.stdout.read(64 * 1024)
+                if not chunk:
+                    break
+                yield chunk
+        finally:
+            process.stdout.close()
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+
+    response = app.response_class(generate(), mimetype='video/webm')
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['Accept-Ranges'] = 'none'
+    return response
 
 @app.route('/api/proxy_stream')
 def proxy_stream():
@@ -471,6 +560,9 @@ def proxy_stream():
     range_header = request.headers.get('Range')
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': 'https://www.youtube.com/',
+        'Origin': 'https://www.youtube.com',
+        'Accept': '*/*',
     }
     if range_header:
         headers['Range'] = range_header
@@ -487,11 +579,17 @@ def proxy_stream():
                 res_headers[h] = val
 
         def generate():
-            while True:
-                chunk = upstream.read(64 * 1024)
-                if not chunk:
-                    break
-                yield chunk
+            try:
+                while True:
+                    chunk = upstream.read(64 * 1024)
+                    if not chunk:
+                        break
+                    yield chunk
+            finally:
+                try:
+                    upstream.close()
+                except Exception:
+                    pass
 
         return app.response_class(generate(), status=status_code, headers=res_headers)
     except Exception as e:
