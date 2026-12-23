@@ -259,14 +259,14 @@ header p {
 
 .search-box {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: stretch;
+    gap: 0;
     margin-bottom: 1.8rem;
     position: relative;
     background: #ffffff;
     border: 2px solid #000000;
     border-radius: 16px;
-    padding: 5px;
+    padding: 0;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
     transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -286,7 +286,7 @@ header p {
     background: rgba(255, 255, 255, 0.98);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    padding: 6px 10px;
+    padding: 0;
     border-radius: 16px;
     border: 2px solid #000000;
     box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -561,13 +561,45 @@ header p {
     max-width: 320px;
 }
 
+#home-btn {
+    flex-shrink: 0;
+    align-self: stretch;
+    padding: 14px 20px;
+    background-color: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-right: 2px solid #000000;
+    border-radius: 14px 12px 12px 14px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+#home-btn:hover {
+    background-color: #2563eb;
+    border-right-color: #000000;
+}
+
+#home-btn:active {
+    background-color: #1d4ed8;
+}
+
 #video-url {
     flex: 1;
     width: 100%;
     min-width: 0;
-    padding: 14px 10px 14px 18px;
+    padding: 14px 18px;
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
     font-family: var(--font-primary);
     font-size: 1.02rem;
     font-weight: 500;
@@ -589,31 +621,35 @@ header p {
 
 #download-btn {
     flex-shrink: 0;
-    padding: 12px 24px;
+    align-self: stretch;
+    padding: 14px 24px;
     background-color: #00c853;
     color: #ffffff;
     border: none;
-    border-radius: 10px;
+    border-left: 2px solid #000000;
+    border-radius: 12px 14px 14px 12px;
     font-family: var(--font-heading);
     font-weight: 700;
     font-size: 1.02rem;
     letter-spacing: -0.01em;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
     box-shadow: none;
 }
 
 #download-btn:hover {
     background-color: #00a844;
-    transform: translateY(-1px);
+    border-left-color: #000000;
+    transform: none;
     box-shadow: none;
 }
 
 #download-btn:active {
-    transform: translateY(0);
+    transform: none;
     box-shadow: none;
 }
 
@@ -1279,22 +1315,56 @@ footer p {
     }
     .search-box {
         flex-direction: column;
-        gap: 10px;
+        gap: 0;
+        padding: 0;
+    }
+    .search-box #home-btn {
+        border: none;
+        border-bottom: 2px solid #000000;
+        border-radius: 14px 14px 12px 12px;
+        width: 100%;
+        padding: 12px;
+        justify-content: center;
+    }
+    .search-box #video-url {
+        border-radius: 0;
+        padding: 12px 16px;
+    }
+    .search-box #download-btn {
+        border: none;
+        border-top: 2px solid #000000;
+        border-radius: 12px 12px 14px 14px;
+        width: 100%;
+        padding: 12px;
+        justify-content: center;
+        align-self: stretch;
     }
     .search-box.sticky {
         width: calc(100% - 16px);
         top: 8px;
-        padding: 8px 10px;
+        padding: 0;
         flex-direction: row;
-        gap: 8px;
+        gap: 0;
+    }
+    .search-box.sticky #home-btn {
+        border: none;
+        border-right: 2px solid #000000;
+        border-radius: 14px 12px 12px 14px;
+        width: auto;
+        padding: 10px 14px;
+        font-size: 0.88rem;
     }
     .search-box.sticky #video-url {
         padding: 10px 14px;
         font-size: 0.9rem;
+        border-radius: 0;
     }
     .search-box.sticky #download-btn {
+        border: none;
+        border-left: 2px solid #000000;
+        border-radius: 12px 14px 14px 12px;
         width: auto;
-        padding: 10px 14px;
+        padding: 10px 16px;
         font-size: 0.88rem;
         white-space: nowrap;
     }
@@ -1531,7 +1601,7 @@ const DEFAULT_FORMAT_GROUPS = [
     }
 ];
 
-function Header({ playlistsCount, onOpenPlaylists }) {
+function Header({ playlistsCount, onOpenPlaylists, onGoHome }) {
     const [deferredPrompt, setDeferredPrompt] = useState(null);
     const [showInstallModal, setShowInstallModal] = useState(false);
     const [isInstalled, setIsInstalled] = useState(false);
@@ -1577,12 +1647,15 @@ function Header({ playlistsCount, onOpenPlaylists }) {
     return (
         <header>
             <div className="logo-wrapper">
-                <h1>
+                <h1 onClick={onGoHome} style={{ cursor: 'pointer' }} title="Go to Home Screen">
                     <span className="logo-mark" aria-hidden="true"><i className="fas fa-play"></i></span>
                     <span className="logo-text">EuTube</span>
                 </h1>
                 <p className="brand-description">Fetch, stream, and save high quality 8K, 4K, WEBM, MP4 and MP3 EuTube videos and audios.</p>
                 <div className="header-action-group">
+                    <button className="playlist-header-btn" onClick={onGoHome} title="Go to Home Screen">
+                        <i className="fas fa-home"></i> Home
+                    </button>
                     <button className="playlist-header-btn" onClick={onOpenPlaylists} title="View & Manage Playlists">
                         <i className="fas fa-list"></i> Playlists <span className="playlist-badge">{playlistsCount || 0}</span>
                     </button>
@@ -1630,7 +1703,7 @@ function Header({ playlistsCount, onOpenPlaylists }) {
     );
 }
 
-function SearchBox({ query, setQuery, onSearch }) {
+function SearchBox({ query, setQuery, onSearch, onGoHome }) {
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -1746,6 +1819,9 @@ function SearchBox({ query, setQuery, onSearch }) {
         <React.Fragment>
             {isSticky && <div className="search-box-placeholder" aria-hidden="true" />}
             <div className={`search-box ${isSticky ? 'sticky' : ''}`} ref={searchBoxRef}>
+                <button id="home-btn" type="button" onClick={onGoHome} title="Return to Home Screen">
+                    <i className="fas fa-home"></i> Home
+                </button>
                 <div className="search-box-wrapper">
                     <input
                         type="text"
@@ -2206,15 +2282,14 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                     >
                         <i className="fas fa-play-circle"></i> Direct HTML5 Stream
                     </button>
-                    <button
-                        type="button"
-                        className={`player-tab-btn continuous-btn ${continuousPlay ? 'active' : ''}`}
-                        onClick={onToggleContinuousPlay}
-                        title={continuousPlay ? "Continuous Video Play: ACTIVE (Auto-plays next video when finished)" : "Continuous Video Play: PAUSED"}
+                    <div
+                        className="player-tab-btn continuous-btn active"
+                        style={{ cursor: 'default' }}
+                        title="Countless Endless Video Fetch & Playback is ALWAYS ON"
                     >
-                        <i className={continuousPlay ? "fas fa-sync fa-spin" : "fas fa-play-circle"}></i>
-                        Continuous Play: {continuousPlay ? 'ON' : 'OFF'}
-                    </button>
+                        <i className="fas fa-sync fa-spin" style={{ color: '#00c853' }}></i>
+                        Countless Endless Fetch: ALWAYS ON
+                    </div>
                 </div>
 
                 <div className="player-nav-btns">
@@ -2657,24 +2732,8 @@ function App() {
     const [showPlaylistsModal, setShowPlaylistsModal] = useState(false);
     const [playlistVideoToAdd, setPlaylistVideoToAdd] = useState(null);
 
-    // Continuous Play State & Persistence
-    const [continuousPlay, setContinuousPlay] = useState(() => {
-        try {
-            const saved = localStorage.getItem('eutube_continuous_play');
-            if (saved !== null) return JSON.parse(saved);
-        } catch (e) {
-            console.warn('Failed to load continuousPlay setting:', e);
-        }
-        return true;
-    });
-
-    useEffect(() => {
-        try {
-            localStorage.setItem('eutube_continuous_play', JSON.stringify(continuousPlay));
-        } catch (e) {
-            console.warn('Failed to save continuousPlay setting:', e);
-        }
-    }, [continuousPlay]);
+    // Countless Endless Fetch & Continuous Play (ALWAYS ON)
+    const continuousPlay = true;
 
     // Playlist Operations
     const handleCreatePlaylist = (name) => {
@@ -2898,10 +2957,23 @@ function App() {
         }
     }, [hasNext, videos, currentVideoIndex, fetchNextBatch]);
 
-    // Initial Fetch when website opens
+    // Automatic Background Pre-fetcher for Countless Endless Videos
     useEffect(() => {
-        loadCategoryVideos('trending', 'Trending');
+        if (videos && videos.length > 0 && videos.length < 30 && !isLoading && !isLoadingMore) {
+            fetchNextBatch();
+        }
+    }, [videos, isLoading, isLoadingMore, fetchNextBatch]);
+
+    const handleGoHome = useCallback(() => {
+        setSearchQuery('');
+        loadCategoryVideos('trending', 'Home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }, [loadCategoryVideos]);
+
+    // Initial Fetch when website opens (Always opens to Home Screen)
+    useEffect(() => {
+        handleGoHome();
+    }, [handleGoHome]);
 
     // Perform Search
     const handleSearch = async (queryOverride) => {
@@ -2968,8 +3040,14 @@ function App() {
             <Header
                 playlistsCount={playlists.length}
                 onOpenPlaylists={() => setShowPlaylistsModal(true)}
+                onGoHome={handleGoHome}
             />
-            <SearchBox query={searchQuery} setQuery={setSearchQuery} onSearch={handleSearch} />
+            <SearchBox
+                query={searchQuery}
+                setQuery={setSearchQuery}
+                onSearch={handleSearch}
+                onGoHome={handleGoHome}
+            />
             <CategoryTags
                 activeCategory={activeCategory}
                 onSelectCategory={(cat) => loadCategoryVideos(cat.id, cat.name)}
@@ -2991,7 +3069,6 @@ function App() {
                 totalCount={videos ? videos.length : 0}
                 onAddToPlaylist={(vid) => setPlaylistVideoToAdd(vid)}
                 continuousPlay={continuousPlay}
-                onToggleContinuousPlay={() => setContinuousPlay(prev => !prev)}
                 nextVideo={nextVideo}
                 onAutoNext={handleAutoNext}
             />
