@@ -334,29 +334,39 @@ def get_info():
     else:
         target_url = f"https://www.youtube.com/watch?v={v_id}" if v_id else url
         info = fast_oembed_info(target_url)
-        if info:
-            return jsonify(info)
+        if not info:
+            try:
+                ydl_opts = {'quiet': True, 'no_warnings': True, 'no_color': True, 'skip_download': True, 'extract_flat': True}
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                    raw_info = ydl.extract_info(target_url, download=False)
+                    extracted_id = raw_info.get('id') or v_id or extract_video_id(target_url)
+                    info = {
+                        'is_search': False,
+                        'id': extracted_id,
+                        'title': raw_info.get('title', 'YouTube Video'),
+                        'thumbnail': raw_info.get('thumbnail') or (f"https://i.ytimg.com/vi/{extracted_id}/hqdefault.jpg" if extracted_id else ""),
+                        'duration': raw_info.get('duration_string') or 'N/A',
+                        'uploader': raw_info.get('uploader') or raw_info.get('channel') or 'YouTube Channel',
+                        'views': f"{raw_info.get('view_count'):,}" if raw_info.get('view_count') else '',
+                        'url': raw_info.get('webpage_url') or target_url
+                    }
+                    if extracted_id:
+                        set_in_cache(f"info:{extracted_id}", info)
+            except Exception as e:
+                return jsonify({"error": clean_error_message(e)}), 500
 
-        try:
-            ydl_opts = {'quiet': True, 'no_warnings': True, 'no_color': True, 'skip_download': True, 'extract_flat': True}
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                raw_info = ydl.extract_info(target_url, download=False)
-                extracted_id = raw_info.get('id') or v_id or extract_video_id(target_url)
-                info = {
-                    'is_search': False,
-                    'id': extracted_id,
-                    'title': raw_info.get('title', 'YouTube Video'),
-                    'thumbnail': raw_info.get('thumbnail') or (f"https://i.ytimg.com/vi/{extracted_id}/hqdefault.jpg" if extracted_id else ""),
-                    'duration': raw_info.get('duration_string') or 'N/A',
-                    'uploader': raw_info.get('uploader') or raw_info.get('channel') or 'YouTube Channel',
-                    'views': f"{raw_info.get('view_count'):,}" if raw_info.get('view_count') else '',
-                    'url': raw_info.get('webpage_url') or target_url
-                }
-                if extracted_id:
-                    set_in_cache(f"info:{extracted_id}", info)
-                return jsonify(info)
-        except Exception as e:
-            return jsonify({"error": clean_error_message(e)}), 500
+        if info and info.get('title'):
+            try:
+                search_query = info.get('title')
+                related_page = fast_youtube_search(search_query)
+                related_list = related_page.get('results', [])
+                filtered_related = [v for v in related_list if v.get('id') != info.get('id')]
+                info['related'] = [info] + filtered_related
+                info['continuation'] = related_page.get('continuation')
+            except Exception as e:
+                info['related'] = [info]
+
+        return jsonify(info)
 
 @app.route('/api/stream')
 def stream():

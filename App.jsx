@@ -2117,7 +2117,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
 
         if (playerMode === 'direct') {
             let isMounted = true;
-            if (onStatusChange) onStatusChange({ text: 'Fetching direct video stream...', color: '#0066cc', loading: true });
+            if (onStatusChange) onStatusChange({ text: 'Fetching direct video stream for mobile background playback...', color: '#0066cc', loading: true });
 
             const targetUrl = selectedVideo.url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
 
@@ -2133,7 +2133,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                             videoRef.current.src = primarySrc;
                             videoRef.current.play().catch(e => console.warn('Autoplay prevented:', e));
                         }
-                        if (onStatusChange) onStatusChange({ text: 'Stream loaded. Press play if playback does not start automatically.', color: '#0066cc', loading: false });
+                        if (onStatusChange) onStatusChange({ text: 'Direct stream ready. Lock screen or switch apps for background audio!', color: '#00c853', loading: false });
                     } else {
                         if (onStatusChange) onStatusChange({ text: 'Direct stream unavailable: Could not retrieve stream link.', color: 'red', loading: false });
                     }
@@ -2146,6 +2146,68 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
             return () => { isMounted = false; };
         }
     }, [playerMode, selectedVideo, videoId]);
+
+    // --- Mobile Background Play & MediaSession API Integration ---
+    useEffect(() => {
+        if (!selectedVideo) return;
+
+        if ('mediaSession' in navigator) {
+            try {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: selectedVideo.title || 'EuTube Video',
+                    artist: selectedVideo.uploader || 'EuTube Mobile',
+                    album: 'EuTube Background Stream',
+                    artwork: [
+                        {
+                            src: selectedVideo.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+                            sizes: '512x512',
+                            type: 'image/jpeg'
+                        }
+                    ]
+                });
+
+                navigator.mediaSession.setActionHandler('play', () => {
+                    if (videoRef.current && playerMode === 'direct') {
+                        videoRef.current.play().catch(() => {});
+                    }
+                });
+
+                navigator.mediaSession.setActionHandler('pause', () => {
+                    if (videoRef.current && playerMode === 'direct') {
+                        videoRef.current.pause();
+                    }
+                });
+
+                if (hasPrev) {
+                    navigator.mediaSession.setActionHandler('previoustrack', () => onPrevVideo && onPrevVideo());
+                } else {
+                    try { navigator.mediaSession.setActionHandler('previoustrack', null); } catch (e) {}
+                }
+
+                if (hasNext) {
+                    navigator.mediaSession.setActionHandler('nexttrack', () => onNextVideo && onNextVideo());
+                } else {
+                    try { navigator.mediaSession.setActionHandler('nexttrack', null); } catch (e) {}
+                }
+            } catch (e) {
+                console.warn('MediaSession setup notice:', e);
+            }
+        }
+    }, [selectedVideo, videoId, playerMode, hasPrev, hasNext, onPrevVideo, onNextVideo]);
+
+    useEffect(() => {
+        const handleVisibilityChange = () => {
+            if (document.hidden && playerMode === 'direct' && videoRef.current && !videoRef.current.paused) {
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.playbackState = 'playing';
+                }
+                videoRef.current.play().catch(() => {});
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }, [playerMode]);
 
     const filterFormatGroups = useMemo(() => {
         if (formatFilter === 'all') return formatGroups;
@@ -2175,7 +2237,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
     };
 
     const handleVideoPlaying = () => {
-        onStatusChange({ text: 'Streaming directly via HTML5 Video Player.', color: '#00c853', loading: false });
+        onStatusChange({ text: 'Streaming directly via HTML5 Player with Mobile Background Play.', color: '#00c853', loading: false });
     };
 
     const processDownload = () => {
@@ -2256,6 +2318,8 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                             controls
                             autoPlay
                             playsInline
+                            x5-playsinline="true"
+                            webkit-playsinline="true"
                             preload="metadata"
                             style={{ display: 'block', width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, background: '#000', borderRadius: '10px' }}
                             onError={directStreamUrl ? handleVideoError : undefined}
@@ -2281,6 +2345,18 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                         onClick={() => setPlayerMode('direct')}
                     >
                         <i className="fas fa-play-circle"></i> Direct HTML5 Stream
+                    </button>
+                    <button
+                        id="player-mode-mobile-bg"
+                        className={`player-tab-btn ${playerMode === 'direct' ? 'active' : ''}`}
+                        style={playerMode === 'direct' ? { background: '#16a34a', borderColor: '#16a34a', color: '#ffffff' } : {}}
+                        onClick={() => {
+                            setPlayerMode('direct');
+                            onStatusChange && onStatusChange({ text: 'Mobile Background Play ACTIVE: You can lock your screen or switch apps while listening!', color: '#16a34a', loading: false });
+                        }}
+                        title="Enable Mobile Background Audio & Lockscreen Playback"
+                    >
+                        <i className="fas fa-mobile-alt"></i> Mobile Background Play
                     </button>
                     <div
                         className="player-tab-btn continuous-btn active"
@@ -2331,7 +2407,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                 <div className="player-notice continuous-play-notice" style={{ background: '#f0fdf4', borderColor: '#86efac', color: '#166534', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                     <div>
                         <i className="fas fa-forward fa-spin" style={{ color: '#16a34a', marginRight: '8px' }}></i>
-                        <strong>Continuous Play:</strong> Playing next video in <strong>{countdown}s</strong>: <em>{nextVideo ? nextVideo.title : 'Loading next video...'}</em>
+                        <strong>Continuous Play:</strong> Playing next related video in <strong>{countdown}s</strong>: <em>{nextVideo ? nextVideo.title : 'Loading next video...'}</em>
                     </div>
                     <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
                         <button
@@ -2352,9 +2428,25 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                         </button>
                     </div>
                 </div>
+            ) : nextVideo ? (
+                <div className="player-notice next-up-notice" style={{ background: '#f0fdf4', borderColor: '#86efac', color: '#166534', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '1.4rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
+                        <span style={{ background: '#16a34a', color: '#fff', fontSize: '0.75rem', fontWeight: 800, padding: '3px 8px', borderRadius: '6px', textTransform: 'uppercase', flexShrink: 0 }}>Up Next In Queue</span>
+                        <strong style={{ flexShrink: 0 }}>Related:</strong>
+                        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nextVideo.title}</span>
+                    </div>
+                    <button
+                        type="button"
+                        className="add-playlist-btn"
+                        style={{ background: '#16a34a', color: '#fff', borderColor: '#16a34a', marginLeft: 'auto', flexShrink: 0 }}
+                        onClick={onNextVideo}
+                    >
+                        Play Next <i className="fas fa-step-forward" style={{ color: '#fff' }}></i>
+                    </button>
+                </div>
             ) : (
                 <div className="player-notice" id="player-notice">
-                    <i className="fas fa-info-circle"></i> {continuousPlay ? 'Continuous Video Play is ON. Next video will auto-play when this video finishes.' : 'If YouTube embed shows "Video Unavailable" due to YouTube embed restrictions, click Direct HTML5 Stream or Watch on YouTube.'}
+                    <i className="fas fa-info-circle"></i> Related videos are queued automatically. Next video will auto-play when this video finishes.
                 </div>
             )}
 
@@ -2904,6 +2996,52 @@ function App() {
         }
     }, [filterNewVideos]);
 
+    // Load Fresh Homepage Feed (Randomized multi-batch for many new videos every time)
+    const loadHomeFeed = useCallback(async () => {
+        setActiveCategory('trending');
+        setHeadingText('Home - Fresh New Videos');
+        setIsLoading(true);
+        setStatus({ text: 'Loading fresh homepage videos...', color: '#555', loading: true });
+        setSelectedVideo(null);
+        listingTypeRef.current = 'category';
+        listingValueRef.current = 'trending';
+        seenVideoIds.current.clear();
+        continuationRef.current = null;
+
+        const randomStartIdx = Math.floor(Math.random() * CATEGORIES.length);
+        currentCategoryIdxRef.current = randomStartIdx;
+        const initialCat = CATEGORIES[randomStartIdx];
+
+        try {
+            const primaryData = await fetchApi('/api/trending', { category: initialCat.id });
+            let combined = filterNewVideos(primaryData.results || []);
+            continuationRef.current = primaryData.continuation || null;
+
+            const nextCatIdx = (randomStartIdx + 1) % CATEGORIES.length;
+            try {
+                const secondaryData = await fetchApi('/api/trending', { category: CATEGORIES[nextCatIdx].id });
+                const secondaryVideos = filterNewVideos(secondaryData.results || []);
+                combined = [...combined, ...secondaryVideos];
+                if (!continuationRef.current && secondaryData.continuation) {
+                    continuationRef.current = secondaryData.continuation;
+                }
+            } catch (e) {
+                // Secondary fallback ignored
+            }
+
+            setVideos(combined);
+            if (combined.length > 0) {
+                setSelectedVideo(combined[0]);
+            }
+            setIsLoading(false);
+            setStatus({ text: '', color: '#00c853', loading: false });
+        } catch (err) {
+            setIsLoading(false);
+            setVideos([]);
+            setStatus({ text: getApiErrorMessage(err), color: 'red', loading: false });
+        }
+    }, [filterNewVideos]);
+
     // Navigation Index
     const currentVideoIndex = useMemo(() => {
         if (!selectedVideo || !videos || videos.length === 0) return -1;
@@ -2957,25 +3095,35 @@ function App() {
         }
     }, [hasNext, videos, currentVideoIndex, fetchNextBatch]);
 
-    // Automatic Background Pre-fetcher for Countless Endless Videos
+    // Countless Endless Auto-Fetcher (ALWAYS ON)
     useEffect(() => {
-        if (videos && videos.length > 0 && videos.length < 30 && !isLoading && !isLoadingMore) {
-            fetchNextBatch();
-        }
+        let interval = null;
+        const autoFetchCheck = () => {
+            if (videos && videos.length > 0 && videos.length < 35 && !isLoading && !isLoadingMore && !isFetchingRef.current) {
+                fetchNextBatch();
+            }
+        };
+
+        interval = setInterval(autoFetchCheck, 3000);
+        autoFetchCheck();
+
+        return () => {
+            if (interval) clearInterval(interval);
+        };
     }, [videos, isLoading, isLoadingMore, fetchNextBatch]);
 
     const handleGoHome = useCallback(() => {
         setSearchQuery('');
-        loadCategoryVideos('trending', 'Home');
+        loadHomeFeed();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [loadCategoryVideos]);
+    }, [loadHomeFeed]);
 
     // Initial Fetch when website opens (Always opens to Home Screen)
     useEffect(() => {
         handleGoHome();
     }, [handleGoHome]);
 
-    // Perform Search
+    // Perform Search & Load Related Videos
     const handleSearch = async (queryOverride) => {
         const query = (typeof queryOverride === 'string' ? queryOverride : searchQuery).trim();
         if (!query) {
@@ -2983,7 +3131,7 @@ function App() {
             return;
         }
 
-        setStatus({ text: 'Searching YouTube...', color: '#555', loading: true });
+        setStatus({ text: 'Searching YouTube & fetching related videos...', color: '#555', loading: true });
         setSelectedVideo(null);
         setIsLoading(true);
         listingTypeRef.current = 'search';
@@ -3000,21 +3148,28 @@ function App() {
                     setSelectedVideo(newVideos[0]);
                 }
                 continuationRef.current = data.continuation || null;
-                setHeadingText(`Search Results for "${query}"`);
+                setHeadingText(`Search & Related Videos for "${query}"`);
                 setIsLoading(false);
                 setStatus({ text: '', color: '#00c853', loading: false });
             } else {
-                setIsLoading(false);
-                setVideos([]);
-                setStatus({ text: 'Video found!', color: '#00c853', loading: false });
-                setSelectedVideo({
+                const targetVideo = {
                     id: data.id,
                     title: data.title,
                     duration: data.duration,
                     thumbnail: data.thumbnail,
                     url: data.url,
                     uploader: data.uploader
-                });
+                };
+                setSelectedVideo(targetVideo);
+
+                const relatedList = data.related && data.related.length > 0 ? data.related : [targetVideo];
+                const filtered = filterNewVideos(relatedList);
+                setVideos(filtered);
+                continuationRef.current = data.continuation || null;
+                listingValueRef.current = data.title || query;
+                setHeadingText(`Related Videos for "${data.title || query}"`);
+                setIsLoading(false);
+                setStatus({ text: '', color: '#00c853', loading: false });
             }
         } catch (err) {
             setIsLoading(false);
@@ -3023,10 +3178,41 @@ function App() {
         }
     };
 
-    const handleSelectVideo = (video) => {
+    const handleSelectVideo = async (video) => {
         setSelectedVideo(video);
-        setStatus({ text: 'Playing video in YouTube player container!', color: '#00c853', loading: false });
+        setStatus({ text: `Playing "${video.title}" & queuing related videos...`, color: '#00c853', loading: false });
         window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (video.title) {
+            try {
+                const data = await fetchApi('/api/info', { url: video.title });
+                const rawList = data.is_search ? (data.results || []) : (data.related || []);
+                const currentId = video.id || extractVideoId(video.url);
+                const freshRelated = filterNewVideos(rawList).filter(v => (v.id || extractVideoId(v.url)) !== currentId);
+
+                if (freshRelated.length > 0) {
+                    setVideos(prev => {
+                        const currIdx = prev.findIndex(v => (v.id || extractVideoId(v.url)) === currentId);
+                        if (currIdx !== -1) {
+                            const before = prev.slice(0, currIdx + 1);
+                            const after = prev.slice(currIdx + 1);
+                            const existingIds = new Set([...before, ...after].map(v => v.id || extractVideoId(v.url)));
+                            const uniqueRelated = freshRelated.filter(v => !existingIds.has(v.id || extractVideoId(v.url)));
+                            return [...before, ...uniqueRelated, ...after];
+                        } else {
+                            return [video, ...freshRelated];
+                        }
+                    });
+
+                    if (data.continuation) {
+                        continuationRef.current = data.continuation;
+                    }
+                    setHeadingText(`Related Videos Queue for "${video.title}"`);
+                }
+            } catch (e) {
+                // Background update fallback
+            }
+        }
     };
 
     return (
