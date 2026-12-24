@@ -1298,6 +1298,16 @@ footer p {
         padding: 10px 16px;
         gap: 10px 16px;
     }
+    .header-action-group {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .header-action-group button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
     .brand-description {
         flex-basis: 100%;
         font-size: 0.92rem;
@@ -1915,6 +1925,8 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
     const [isStickyPlayer, setIsStickyPlayer] = useState(false);
     const [dismissSticky, setDismissSticky] = useState(false);
     const videoRef = useRef(null);
+    const ytPlayerRef = useRef(null);
+    const bgAudioRef = useRef(null);
     const sentinelRef = useRef(null);
     const countdownTimerRef = useRef(null);
     const onAutoNextRef = useRef(onAutoNext);
@@ -1998,7 +2010,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
         const origin = (window.location.origin && window.location.origin !== 'null')
             ? window.location.origin
             : 'http://localhost:5000';
-        return `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`;
+        return `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&playsinline=1&origin=${encodeURIComponent(origin)}`;
     }, [videoId]);
 
     const handleEmbedPlayerError = useCallback((errorCode) => {
@@ -2042,6 +2054,9 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                 try {
                     ytPlayer = new window.YT.Player('video-player', {
                         events: {
+                            'onReady': () => {
+                                ytPlayerRef.current = ytPlayer;
+                            },
                             'onStateChange': (event) => {
                                 if (event.data === window.YT.PlayerState.ENDED) {
                                     if (handleVideoEndedRef.current) handleVideoEndedRef.current();
@@ -2052,6 +2067,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                             }
                         }
                     });
+                    ytPlayerRef.current = ytPlayer;
                 } catch (err) {}
             }
         };
@@ -2081,6 +2097,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
             if (ytPlayer && typeof ytPlayer.destroy === 'function') {
                 try { ytPlayer.destroy(); } catch (err) {}
             }
+            ytPlayerRef.current = null;
         };
     }, [handleEmbedPlayerError, playerMode, videoId]);
 
@@ -2156,7 +2173,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                 navigator.mediaSession.metadata = new MediaMetadata({
                     title: selectedVideo.title || 'EuTube Video',
                     artist: selectedVideo.uploader || 'EuTube Mobile',
-                    album: 'EuTube Background Stream',
+                    album: 'EuTube YouTube Container Stream',
                     artwork: [
                         {
                             src: selectedVideo.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
@@ -2167,13 +2184,35 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                 });
 
                 navigator.mediaSession.setActionHandler('play', () => {
-                    if (videoRef.current && playerMode === 'direct') {
+                    if (bgAudioRef.current) {
+                        bgAudioRef.current.play().catch(() => {});
+                    }
+                    if (playerMode === 'embed') {
+                        const iframe = document.getElementById('video-player');
+                        if (iframe && iframe.contentWindow) {
+                            try { iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*'); } catch (e) {}
+                        }
+                        if (ytPlayerRef.current && typeof ytPlayerRef.current.playVideo === 'function') {
+                            try { ytPlayerRef.current.playVideo(); } catch (e) {}
+                        }
+                    } else if (playerMode === 'direct' && videoRef.current) {
                         videoRef.current.play().catch(() => {});
                     }
                 });
 
                 navigator.mediaSession.setActionHandler('pause', () => {
-                    if (videoRef.current && playerMode === 'direct') {
+                    if (bgAudioRef.current) {
+                        bgAudioRef.current.pause();
+                    }
+                    if (playerMode === 'embed') {
+                        const iframe = document.getElementById('video-player');
+                        if (iframe && iframe.contentWindow) {
+                            try { iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); } catch (e) {}
+                        }
+                        if (ytPlayerRef.current && typeof ytPlayerRef.current.pauseVideo === 'function') {
+                            try { ytPlayerRef.current.pauseVideo(); } catch (e) {}
+                        }
+                    } else if (playerMode === 'direct' && videoRef.current) {
                         videoRef.current.pause();
                     }
                 });
@@ -2197,11 +2236,24 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
 
     useEffect(() => {
         const handleVisibilityChange = () => {
-            if (document.hidden && playerMode === 'direct' && videoRef.current && !videoRef.current.paused) {
+            if (document.hidden) {
                 if ('mediaSession' in navigator) {
                     navigator.mediaSession.playbackState = 'playing';
                 }
-                videoRef.current.play().catch(() => {});
+                if (bgAudioRef.current) {
+                    bgAudioRef.current.play().catch(() => {});
+                }
+                if (playerMode === 'embed') {
+                    const iframe = document.getElementById('video-player');
+                    if (iframe && iframe.contentWindow) {
+                        try { iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*'); } catch (e) {}
+                    }
+                    if (ytPlayerRef.current && typeof ytPlayerRef.current.playVideo === 'function') {
+                        try { ytPlayerRef.current.playVideo(); } catch (e) {}
+                    }
+                } else if (playerMode === 'direct' && videoRef.current && !videoRef.current.paused) {
+                    videoRef.current.play().catch(() => {});
+                }
             }
         };
 
@@ -2263,6 +2315,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
 
     return (
         <div id="video-info" className="video-info">
+            <audio ref={bgAudioRef} id="bg-audio-keepalive" loop playsInline src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA" style={{ display: 'none' }}></audio>
             <div ref={sentinelRef} className="player-sentinel" style={{ position: 'relative', width: '100%' }}>
                 {isStickyPlayer && !dismissSticky && (
                     <div className="player-container-placeholder" style={{ width: '100%', paddingTop: '56.25%', marginBottom: '1.4rem', borderRadius: '12px', background: '#0f172a' }} aria-hidden="true" />
