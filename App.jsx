@@ -29,7 +29,8 @@ html {
     text-rendering: optimizeLegibility;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     box-sizing: border-box;
-    overflow-x: clip;
+    overflow-x: hidden;
+    max-width: 100vw;
 }
 
 *, *:before, *:after {
@@ -49,6 +50,8 @@ body {
     min-height: 100dvh;
     line-height: 1.5;
     letter-spacing: -0.011em;
+    overflow-x: hidden;
+    max-width: 100vw;
 }
 
 .container {
@@ -60,6 +63,8 @@ body {
     border-radius: 20px;
     border: 1px solid var(--border-light);
     box-shadow: var(--shadow-8k);
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 header {
@@ -1285,18 +1290,19 @@ footer p {
 
 @media (max-width: 700px) {
     body {
-        padding: 12px 0;
+        padding: 8px 0;
     }
     .container {
-        width: calc(100% - 20px);
-        padding: 1.25rem;
-        border-radius: 16px;
+        width: calc(100% - 16px);
+        padding: 0.85rem;
+        border-radius: 14px;
+        overflow: hidden;
     }
     .logo-wrapper {
-        margin-left: -1.25rem;
-        margin-right: -1.25rem;
-        padding: 10px 16px;
-        gap: 10px 16px;
+        margin-left: -0.85rem;
+        margin-right: -0.85rem;
+        padding: 10px 14px;
+        gap: 10px 14px;
     }
     .header-action-group {
         width: 100%;
@@ -1396,69 +1402,165 @@ footer p {
         padding: 8px 10px;
     }
     .video-info {
-        padding: 1rem;
+        padding: 0.85rem;
         border-radius: 12px;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+        margin-bottom: 1.4rem;
+    }
+    .player-sentinel {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+    .player-container {
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        max-width: 100%;
     }
     .player-container.sticky-pip {
-        bottom: 16px;
-        right: 12px;
-        left: 12px;
+        bottom: 12px;
+        right: 8px;
+        left: 8px;
         width: auto;
+        max-width: calc(100vw - 16px);
         border-radius: 12px;
+        box-sizing: border-box;
     }
     .player-controls {
         flex-direction: column;
         align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
     .player-tabs {
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
         gap: 8px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
     .player-tab-btn {
-        flex: 1 1 auto;
-    }
-    .player-tab-btn,
-    .external-yt-btn {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         justify-content: center;
         text-align: center;
+        font-size: 0.84rem;
+        padding: 9px 12px;
+        white-space: normal;
+        word-break: break-word;
+    }
+    .player-nav-btns {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+        box-sizing: border-box;
+    }
+    .player-nav-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+    .external-yt-btn {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        box-sizing: border-box;
     }
     .player-notice {
         align-items: flex-start;
         padding: 10px 12px;
+        max-width: 100%;
+        box-sizing: border-box;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+    .details {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .video-title-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 10px !important;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .video-title-bar h3 {
+        width: 100%;
+        font-size: 1.15rem !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+    .video-title-bar .add-playlist-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .format-selection-container {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .format-filter-tabs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 6px;
+        width: 100%;
+    }
+    .format-tab {
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+        width: 100%;
+        box-sizing: border-box;
     }
     .format-controls {
         flex-direction: column;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
     .format-dropdown,
     .opt-btn {
         width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
     .opt-btn {
         justify-content: center;
     }
     footer {
-        margin: 2rem -1.25rem -1.25rem;
+        margin: 2rem -0.85rem -0.85rem;
         padding: 1.4rem 1rem;
-        border-radius: 0 0 16px 16px;
+        border-radius: 0 0 14px 14px;
     }
 }
 
 @media (max-width: 420px) {
     .container {
-        width: calc(100% - 12px);
-        padding: 1rem;
+        width: calc(100% - 10px);
+        padding: 0.75rem;
+    }
+    .video-info {
+        padding: 0.65rem;
+        margin-bottom: 1.2rem;
     }
     header h1 {
-        font-size: 1.8rem;
+        font-size: 1.6rem;
         gap: 8px;
     }
     .logo-wrapper {
-        margin-left: -1rem;
-        margin-right: -1rem;
+        margin-left: -0.75rem;
+        margin-right: -0.75rem;
     }
     .section-heading h2 {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
     }
     .search-results.grid-view {
         grid-template-columns: minmax(0, 1fr);
@@ -1468,25 +1570,24 @@ footer p {
         grid-template-columns: 1fr;
     }
     .format-filter-tabs {
-        gap: 7px;
+        gap: 6px;
     }
     .format-tab {
-        padding: 7px 11px;
-        font-size: 0.82rem;
+        padding: 7px 9px;
+        font-size: 0.8rem;
     }
     footer {
-        margin-right: -1rem;
-        margin-left: -1rem;
-        margin-bottom: -1rem;
+        margin-right: -0.75rem;
+        margin-left: -0.75rem;
+        margin-bottom: -0.75rem;
     }
 }
 `;
 
 // --- API Helpers ---
 const configuredApiBase = document.querySelector('meta[name="api-base"]')?.content?.trim();
-const isLocalFrontend = window.location.protocol === 'file:'
-    || ['localhost', '127.0.0.1'].includes(window.location.hostname);
-const API_BASE = (configuredApiBase || (window.location.protocol === 'file:' ? 'http://localhost:5000' : window.location.origin)).replace(/\/+$/, '');
+const rawOrigin = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'http://localhost:5000';
+const API_BASE = (configuredApiBase || (window.location.protocol === 'file:' ? 'http://localhost:5000' : rawOrigin)).replace(/\/+$/, '');
 const browserSupportsVideo = (() => {
     const video = document.createElement('video');
     return [
@@ -1617,7 +1718,7 @@ function Header({ playlistsCount, onOpenPlaylists, onGoHome }) {
     const [isInstalled, setIsInstalled] = useState(false);
 
     useEffect(() => {
-        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        if ((window.matchMedia && window.matchMedia('(display-mode: standalone)')?.matches) || (window.navigator && window.navigator.standalone === true)) {
             setIsInstalled(true);
         }
 
@@ -1943,7 +2044,7 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
         setDismissSticky(false);
 
         const target = sentinelRef.current;
-        if (!target) return;
+        if (!target || typeof IntersectionObserver === 'undefined') return;
 
         const observer = new IntersectionObserver(([entry]) => {
             if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
@@ -2013,15 +2114,77 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
         return `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&playsinline=1&origin=${encodeURIComponent(origin)}`;
     }, [videoId]);
 
-    const handleEmbedPlayerError = useCallback((errorCode) => {
+    const skipTimerRef = useRef(null);
+    const consecutiveErrorsRef = useRef(0);
+    const isSkippingRef = useRef(false);
+    const onNextVideoRef = useRef(onNextVideo);
+
+    useEffect(() => {
+        onNextVideoRef.current = onNextVideo;
+    }, [onNextVideo]);
+
+    const clearSkipTimer = useCallback(() => {
+        if (skipTimerRef.current) {
+            clearTimeout(skipTimerRef.current);
+            skipTimerRef.current = null;
+        }
+    }, []);
+
+    useEffect(() => {
+        isSkippingRef.current = false;
+        clearCountdown();
+        clearSkipTimer();
+        setDirectStreamUrl('');
+    }, [selectedVideo, clearCountdown, clearSkipTimer]);
+
+    const triggerAutoSkip = useCallback((reason) => {
+        if (isSkippingRef.current) return;
+        isSkippingRef.current = true;
+
+        consecutiveErrorsRef.current += 1;
+        if (consecutiveErrorsRef.current > 5) {
+            if (onStatusChange) {
+                onStatusChange({
+                    text: '⚠️ Multiple consecutive videos are unavailable or offline. Playback paused.',
+                    color: '#dc2626',
+                    loading: false
+                });
+            }
+            return;
+        }
+
         if (onStatusChange) {
             onStatusChange({
-                text: `YouTube player notice (Code ${errorCode}). You can click Direct HTML5 Stream or Watch on YouTube.`,
-                color: '#d97706',
+                text: `⚠️ Video unavailable (${reason}). Skipping to next video in queue...`,
+                color: '#dc2626',
                 loading: false
             });
         }
-    }, [onStatusChange]);
+
+        clearSkipTimer();
+        skipTimerRef.current = setTimeout(() => {
+            if (onAutoNextRef.current) {
+                onAutoNextRef.current();
+            } else if (onNextVideoRef.current) {
+                onNextVideoRef.current();
+            }
+        }, 1500);
+    }, [onStatusChange, clearSkipTimer]);
+
+    const handleEmbedPlayerError = useCallback((errorCode) => {
+        let reason = `Code ${errorCode}`;
+        if (errorCode === 100) reason = 'Video removed or private';
+        else if (errorCode === 101 || errorCode === 150) reason = 'Embedding disabled by owner';
+        else if (errorCode === 2) reason = 'Invalid video ID';
+        else if (errorCode === 5) reason = 'HTML5 player playback error';
+
+        triggerAutoSkip(reason);
+    }, [triggerAutoSkip]);
+
+    const handleEmbedPlayerErrorRef = useRef(handleEmbedPlayerError);
+    useEffect(() => {
+        handleEmbedPlayerErrorRef.current = handleEmbedPlayerError;
+    }, [handleEmbedPlayerError]);
 
     // Embed Mode YouTube API & PostMessage listener for auto continuous play on ended
     useEffect(() => {
@@ -2034,12 +2197,21 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
         const handleMessage = (e) => {
             try {
                 let data = e.data;
-                if (typeof data === 'string' && data.includes('onStateChange')) {
+                if (typeof data === 'string' && (data.includes('onStateChange') || data.includes('onError') || data.includes('infoDelivery'))) {
                     data = JSON.parse(data);
                 }
-                if (data && (data.event === 'onStateChange' || data.info !== undefined)) {
-                    if (data.info === 0 || data.state === 0) {
-                        if (handleVideoEndedRef.current) handleVideoEndedRef.current();
+                if (data) {
+                    if (data.event === 'onStateChange' || data.info !== undefined) {
+                        const st = data.info?.playerState ?? data.info ?? data.state;
+                        if (st === 0) {
+                            if (handleVideoEndedRef.current) handleVideoEndedRef.current();
+                        } else if (st === 1 || st === 3) {
+                            consecutiveErrorsRef.current = 0;
+                        }
+                    }
+                    if (data.event === 'onError' || data.info?.errorCode !== undefined || data.errorCode !== undefined) {
+                        const errCode = data.info?.errorCode ?? data.errorCode ?? data.data ?? 100;
+                        if (handleEmbedPlayerErrorRef.current) handleEmbedPlayerErrorRef.current(errCode);
                     }
                 }
             } catch (err) {}
@@ -2060,10 +2232,12 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                             'onStateChange': (event) => {
                                 if (event.data === window.YT.PlayerState.ENDED) {
                                     if (handleVideoEndedRef.current) handleVideoEndedRef.current();
+                                } else if (event.data === window.YT.PlayerState.PLAYING || event.data === window.YT.PlayerState.BUFFERING) {
+                                    consecutiveErrorsRef.current = 0;
                                 }
                             },
                             'onError': (event) => {
-                                if (isMounted) handleEmbedPlayerError(event.data);
+                                if (isMounted && handleEmbedPlayerErrorRef.current) handleEmbedPlayerErrorRef.current(event.data);
                             }
                         }
                     });
@@ -2152,17 +2326,17 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                         }
                         if (onStatusChange) onStatusChange({ text: 'Direct stream ready. Lock screen or switch apps for background audio!', color: '#00c853', loading: false });
                     } else {
-                        if (onStatusChange) onStatusChange({ text: 'Direct stream unavailable: Could not retrieve stream link.', color: 'red', loading: false });
+                        triggerAutoSkip('Direct stream link unavailable');
                     }
                 })
                 .catch(err => {
                     if (!isMounted) return;
-                    if (onStatusChange) onStatusChange({ text: getApiErrorMessage(err), color: 'red', loading: false });
+                    triggerAutoSkip('Direct stream error');
                 });
 
             return () => { isMounted = false; };
         }
-    }, [playerMode, selectedVideo, videoId]);
+    }, [playerMode, selectedVideo, videoId, triggerAutoSkip, onStatusChange]);
 
     // --- Mobile Background Play & MediaSession API Integration ---
     useEffect(() => {
@@ -2283,14 +2457,14 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
 
     if (!selectedVideo) return null;
 
-    const handleVideoError = () => {
-        onStatusChange({ text: 'Direct stream unavailable. Switching to YouTube Player...', color: '#0066cc', loading: false });
-        setPlayerMode('embed');
-    };
+    const handleVideoError = useCallback(() => {
+        triggerAutoSkip('HTML5 stream playback error');
+    }, [triggerAutoSkip]);
 
-    const handleVideoPlaying = () => {
-        onStatusChange({ text: 'Streaming directly via HTML5 Player with Mobile Background Play.', color: '#00c853', loading: false });
-    };
+    const handleVideoPlaying = useCallback(() => {
+        consecutiveErrorsRef.current = 0;
+        if (onStatusChange) onStatusChange({ text: 'Streaming directly via HTML5 Player with Mobile Background Play.', color: '#00c853', loading: false });
+    }, [onStatusChange]);
 
     const processDownload = () => {
         const url = selectedVideo.url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
@@ -2503,9 +2677,9 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                 </div>
             )}
 
-            <div className="details">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                    <h3 id="video-title" style={{ flex: 1, margin: 0 }}>{selectedVideo.title || 'Video Title'}</h3>
+            <div className="details" style={{ minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
+                <div className="video-title-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
+                    <h3 id="video-title" style={{ flex: '1 1 200px', margin: 0, minWidth: 0, wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{selectedVideo.title || 'Video Title'}</h3>
                     <button
                         className="add-playlist-btn"
                         style={{ flexShrink: 0, padding: '8px 14px', fontSize: '0.85rem' }}
@@ -2618,7 +2792,7 @@ function VideoGrid({ heading, videos, isLoading, onLoadMore, isLoadingMore, onSe
     const triggerRef = useRef(null);
 
     useEffect(() => {
-        if (isLoadingMore) return;
+        if (isLoadingMore || typeof IntersectionObserver === 'undefined') return;
 
         const observer = new IntersectionObserver((entries) => {
             if (entries.some(entry => entry.isIntersecting)) {

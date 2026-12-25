@@ -1,8 +1,10 @@
-const CACHE_NAME = 'eutube-v1';
+const CACHE_NAME = 'eutube-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/manifest.json',
   '/icon.svg',
+  '/App.js',
+  '/script.js',
   '/App.jsx'
 ];
 
@@ -29,7 +31,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Network first strategy with cache fallback for HTML/assets
+  const url = new URL(event.request.url);
+
+  // NEVER intercept backend API endpoints
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Network first strategy with cache fallback for static assets & navigation
   if (event.request.mode === 'navigate' || event.request.method === 'GET') {
     event.respondWith(
       fetch(event.request).catch(() => {

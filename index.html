@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#dc2626">
     <title>EuTube</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2300c853'/%3E%3Cpath d='M26 18v28l22-14z' fill='white'/%3E%3C/svg%3E">
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="EuTube">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="/icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -80,7 +80,7 @@
                 if (splash) {
                     splash.style.opacity = '0';
                     splash.style.transition = 'opacity 0.4s ease';
-                    setTimeout(() => {
+                    setTimeout(function() {
                         try { splash.remove(); } catch(e) {}
                     }, 400);
                 }
@@ -88,21 +88,64 @@
 
             setTimeout(dismissSplash, 2500);
 
-            window.addEventListener('error', function (e) {
-                if (e.target && e.target !== window && e.target.tagName !== 'SCRIPT') {
-                    return;
-                }
-
+            function showErrorUI(title, message) {
                 dismissSplash();
                 const root = document.getElementById('root');
                 if (root && (!root.children || root.children.length === 0)) {
-                    if (window.location.protocol === 'file:') {
-                        root.innerHTML = '<div style="font-family: sans-serif; padding: 40px; text-align: center; max-width: 600px; margin: 50px auto; background: #fff3f3; border: 1px solid #ffcdd2; border-radius: 12px; color: #c62828;"><h2>⚠️ Local File Protocol Restriction</h2><p>YouTube blocks embedded playback when this page is opened directly as a <code>file://</code> URL.</p><p>Please run <strong>start_server.cmd</strong> or <code>python server.py</code> and open <strong>http://localhost:5000</strong> in your browser.</p></div>';
-                    }
+                    root.innerHTML = '<div style="font-family: Inter, sans-serif; padding: 40px 24px; text-align: center; max-width: 620px; margin: 50px auto; background: #ffffff; border: 1px solid #ffcdd2; border-left: 6px solid #dc2626; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.12); color: #0f172a;">' +
+                        '<h2 style="margin-top:0; color:#dc2626; font-size:1.45rem; font-weight:800;">⚠️ ' + (title || 'EuTube Loading Notice') + '</h2>' +
+                        '<p style="font-size:0.98rem; line-height:1.6; color:#334155; margin-bottom:18px;">' + (message || 'Please launch the server to use EuTube.') + '</p>' +
+                        '<div style="text-align:left; background:#f8fafc; padding:14px 18px; border-radius:10px; border:1px solid #e2e8f0; font-size:0.92rem; color:#475569;">' +
+                        '<strong>How to launch EuTube:</strong>' +
+                        '<ol style="margin:8px 0 0 20px; padding:0;">' +
+                        '<li>Run <strong>starter_server.cmd</strong> or <code>python server.py</code></li>' +
+                        '<li>Open <strong><a href="http://localhost:5000" style="color:#2563eb; text-decoration:none;">http://localhost:5000</a></strong> in your browser</li>' +
+                        '</ol>' +
+                        '</div></div>';
+                }
+            }
+
+            window.addEventListener('error', function (e) {
+                if (window.location.protocol === 'file:') {
+                    showErrorUI(
+                        'Local File Protocol Restriction',
+                        'YouTube blocks embedded playback and browser modules when this page is opened directly as a <code>file://</code> URL.'
+                    );
+                } else if (!window.React || !window.ReactDOM) {
+                    showErrorUI(
+                        'Library Loading Error',
+                        'React libraries failed to load from CDN. Please check your internet connection or server connection.'
+                    );
                 }
             }, true);
+
+            window.addEventListener('unhandledrejection', function (e) {
+                if (window.location.protocol === 'file:') {
+                    showErrorUI(
+                        'Local File Protocol Restriction',
+                        'YouTube blocks embedded playback and browser modules when this page is opened directly as a <code>file://</code> URL.'
+                    );
+                }
+            });
+
+            setTimeout(function() {
+                const root = document.getElementById('root');
+                if (root && (!root.children || root.children.length === 0)) {
+                    if (window.location.protocol === 'file:') {
+                        showErrorUI(
+                            'Local File Protocol Restriction',
+                            'YouTube blocks embedded playback and browser modules when opened directly as a <code>file://</code> URL. Please run <strong>starter_server.cmd</strong> or <code>python server.py</code> and open <strong>http://localhost:5000</strong>.'
+                        );
+                    } else {
+                        showErrorUI(
+                            'EuTube Server Notice',
+                            'Application could not connect to backend server. Please run <strong>starter_server.cmd</strong> or <code>python server.py</code> and open <strong>http://localhost:5000</strong>.'
+                        );
+                    }
+                }
+            }, 3000);
         })();
     </script>
-    <script type="text/babel" src="App.jsx"></script>
+    <script src="App.js" onerror="this.onerror=null; var s=document.createElement('script'); s.src='script.js'; document.body.appendChild(s);"></script>
 </body>
 </html>

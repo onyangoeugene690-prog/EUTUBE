@@ -70,8 +70,6 @@ def extract_video_id(url):
             return match.group(1)
     return None
 
-def fast_youtube_search(query, continuation_token=None, max_results=SEARCH_PAGE_SIZE):
-    cache_suffix = continuation_token or 'first'
 def parse_vr(vr):
     v_id = vr.get('videoId')
     if not v_id or len(v_id) != 11:
@@ -96,11 +94,14 @@ def parse_vr(vr):
 
 def parse_lockup(lvm):
     v_id = lvm.get('contentId') or lvm.get('identifier')
-    if not v_id or len(v_id) != 11:
-        match = re.search(r'[0-9A-Za-z_-]{11}', str(lvm))
+    if not v_id or len(v_id) != 11 or not re.fullmatch(r'[0-9A-Za-z_-]{11}', v_id):
+        match = re.search(r'(?:videoId["\']\s*:\s*["\']|v=|\/shorts\/)([0-9A-Za-z_-]{11})', str(lvm))
         if match:
-            v_id = match.group(0)
-    if not v_id or len(v_id) != 11:
+            v_id = match.group(1)
+        else:
+            v_id = None
+
+    if not v_id or len(v_id) != 11 or v_id.lower() in ('contentimag', 'contentimage', 'lockupmeta', 'simpletext'):
         return None
     title = 'YouTube Video'
     metadata = lvm.get('metadata', {}).get('lockupMetadataViewModel', {})
@@ -184,7 +185,7 @@ def fast_youtube_search(query, continuation_token=None, max_results=SEARCH_PAGE_
         search_deadline = time.monotonic() + SEARCH_TIMEOUT_SECONDS
         next_token = None
         if time.monotonic() < search_deadline:
-            req_payload = {'context': {'client': {'clientName': 'WEB', 'clientVersion': '2.20260101.00.00'}}}
+            req_payload = {'context': {'client': {'clientName': 'WEB', 'clientVersion': '2.20241118.00.00'}}}
             if continuation_token:
                 req_payload['continuation'] = continuation_token
             else:
@@ -371,6 +372,7 @@ def get_info():
 @app.route('/api/stream')
 def stream():
     url = request.args.get('url')
+    req_format = request.args.get('format') or request.args.get('quality')
     if not url:
         return jsonify({"error": "No URL provided"}), 400
 
@@ -378,7 +380,8 @@ def stream():
     v_id = extract_video_id(url)
     target_url = f"https://www.youtube.com/watch?v={v_id}" if v_id else url
 
-    cached = get_from_cache(f"stream:{target_url}")
+    cache_key = f"stream:{target_url}:{req_format or 'default'}"
+    cached = get_from_cache(cache_key)
     if cached:
         return jsonify(cached)
 
@@ -391,15 +394,21 @@ def stream():
         'ffmpeg_location': FFMPEG_EXE,
     }
 
+    target_height = 480
+    if req_format:
+        match = re.search(r'(\d{3,4})', req_format)
+        if match:
+            target_height = int(match.group(1))
+
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(target_url, download=False)
             formats = info.get('formats', [])
 
-            def choose_source(candidates):
+            def choose_source(candidates, max_height=target_height):
                 smaller = [
                     f for f in candidates
-                    if f.get('height') and f.get('height') <= 480
+                    if f.get('height') and f.get('height') <= max_height
                 ]
                 return max(
                     smaller or candidates,
@@ -418,45 +427,42 @@ def stream():
                 if not str(f.get('protocol') or '').startswith('m3u')
             ]
             candidates = progressive_formats or combined_formats
-            video_format = choose_source(candidates)
-            audio_format = None
 
             if progressive_formats:
                 mp4_formats = [
                     f for f in progressive_formats
                     if str(f.get('ext') or '').lower() == 'mp4'
                 ]
-                direct_format = choose_source(mp4_formats or progressive_formats)
+                direct_format = choose_source(mp4_formats or progressive_formats, max_height=target_height)
                 if direct_format and direct_format.get('url'):
                     data = {
                         'proxy_url': f"/api/proxy_stream?{urllib.parse.urlencode({'url': direct_format['url']})}",
                         'title': info.get('title'),
                         'id': info.get('id') or v_id
                     }
-                    set_in_cache(f"stream:{target_url}", data)
+                    set_in_cache(cache_key, data)
                     return jsonify(data)
 
-            if not video_format:
-                video_formats = [
-                    f for f in formats
-                    if f.get('vcodec') not in (None, 'none') and f.get('url')
-                ]
-                progressive_video_formats = [
-                    f for f in video_formats
-                    if not str(f.get('protocol') or '').startswith('m3u')
-                ]
-                video_format = choose_source(progressive_video_formats or video_formats)
-                audio_formats = [
-                    f for f in formats
-                    if f.get('vcodec') == 'none'
-                    and f.get('acodec') not in (None, 'none')
-                    and f.get('url')
-                ]
-                audio_format = max(
-                    audio_formats,
-                    key=lambda f: f.get('abr') or f.get('tbr') or 0,
-                    default=None
-                )
+            video_formats = [
+                f for f in formats
+                if f.get('vcodec') not in (None, 'none') and f.get('url')
+            ]
+            progressive_video_formats = [
+                f for f in video_formats
+                if not str(f.get('protocol') or '').startswith('m3u')
+            ]
+            video_format = choose_source(progressive_video_formats or video_formats, max_height=target_height)
+            audio_formats = [
+                f for f in formats
+                if f.get('vcodec') == 'none'
+                and f.get('acodec') not in (None, 'none')
+                and f.get('url')
+            ]
+            audio_format = max(
+                audio_formats,
+                key=lambda f: f.get('abr') or f.get('tbr') or 0,
+                default=None
+            )
 
             if not video_format:
                 fallback_url = info.get('url')
@@ -474,7 +480,7 @@ def stream():
                 'title': info.get('title'),
                 'id': info.get('id') or v_id
             }
-            set_in_cache(f"stream:{target_url}", data)
+            set_in_cache(cache_key, data)
             return jsonify(data)
     except Exception as e:
         return jsonify({"error": clean_error_message(e)}), 500
@@ -533,7 +539,7 @@ def transcode_stream():
     except OSError as error:
         return jsonify({"error": f"Could not start video transcoder: {clean_error_message(error)}"}), 500
 
-    first_chunk = process.stdout.read1(4096)
+    first_chunk = process.stdout.read(4096)
     if not first_chunk:
         process.wait()
         return jsonify({"error": "Video transcoding failed before playback started"}), 502
@@ -1043,16 +1049,18 @@ def download():
         return jsonify({"error": clean_error_message(error)}), 500
 
 def prewarm_cache():
-    categories = ['trending', 'music', 'gaming', 'news', 'tech', 'sports', 'science', 'education', 'movies', 'comedy', 'travel', 'cooking', 'podcasts', 'animals']
-    def worker(cat):
-        try:
-            fast_youtube_search(cat)
-        except Exception:
-            pass
-    for cat in categories:
-        threading.Thread(target=worker, args=(cat,), daemon=True).start()
+    categories = ['trending', 'music', 'gaming', 'news', 'tech', 'sports', 'science']
+    def worker():
+        time.sleep(1.0)
+        for cat in categories:
+            try:
+                fast_youtube_search(cat)
+                time.sleep(0.5)
+            except Exception:
+                pass
+    threading.Thread(target=worker, daemon=True).start()
 
 if __name__ == '__main__':
     print("Starting EuTube Server at http://localhost:5000")
-    threading.Thread(target=prewarm_cache, daemon=True).start()
-    app.run(host='0.0.0.0', debug=False, port=int(os.environ.get('PORT', 5000)))
+    prewarm_cache()
+    app.run(host='0.0.0.0', debug=False, threaded=True, port=int(os.environ.get('PORT', 5000)))
