@@ -265,34 +265,31 @@ header p {
 .search-box {
     display: flex;
     align-items: stretch;
-    gap: 0;
+    gap: 10px;
     margin-bottom: 1.8rem;
     position: relative;
-    background: #ffffff;
-    border: 2px solid #000000;
-    border-radius: 16px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     padding: 0;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-    transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.search-box:focus-within {
-    border-color: #000000;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.08);
+    box-shadow: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .search-box.sticky {
     position: fixed;
-    top: 12px;
+    top: 10px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(1120px, calc(100% - 32px));
-    z-index: 9999;
+    width: min(1120px, calc(100% - 24px));
+    z-index: 9995;
     background: rgba(255, 255, 255, 0.98);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    padding: 0;
-    border-radius: 16px;
+    padding: 6px;
+    border-radius: 18px;
     border: 2px solid #000000;
     box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.1);
     margin-bottom: 0;
@@ -316,6 +313,17 @@ header p {
     display: flex;
     align-items: center;
     width: 100%;
+    min-width: 0;
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box-wrapper:focus-within {
+    border-color: #000000;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
 .search-suggestions-dropdown {
@@ -569,49 +577,42 @@ header p {
 #home-btn {
     flex-shrink: 0;
     align-self: stretch;
-    padding: 14px 20px;
+    padding: 14px 18px;
     background-color: #0f172a;
     color: #ffffff;
-    border: none;
-    border-right: 2px solid #000000;
-    border-radius: 14px 12px 12px 14px;
+    border: 2px solid #000000;
+    border-radius: 14px;
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 1.02rem;
-    letter-spacing: -0.01em;
+    font-size: 0.98rem;
     cursor: pointer;
-    transition: background-color 0.15s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    box-shadow: none;
     white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
 }
 
 #home-btn:hover {
     background-color: #2563eb;
-    border-right-color: #000000;
-}
-
-#home-btn:active {
-    background-color: #1d4ed8;
+    border-color: #2563eb;
 }
 
 #video-url {
     flex: 1;
     width: 100%;
     min-width: 0;
-    padding: 14px 18px;
+    padding: 14px 16px;
     border: none;
-    border-radius: 0;
+    border-radius: 14px;
     font-family: var(--font-primary);
-    font-size: 1.02rem;
+    font-size: 0.98rem;
     font-weight: 500;
     color: var(--text-dark);
     background: transparent;
     outline: none;
-    transition: background-color 0.2s ease;
 }
 
 #video-url::placeholder {
@@ -619,43 +620,30 @@ header p {
     font-weight: 400;
 }
 
-#video-url:focus {
-    border-color: transparent;
-    box-shadow: none;
-}
-
 #download-btn {
     flex-shrink: 0;
     align-self: stretch;
-    padding: 14px 24px;
+    padding: 14px 20px;
     background-color: #00c853;
     color: #ffffff;
-    border: none;
-    border-left: 2px solid #000000;
-    border-radius: 12px 14px 14px 12px;
+    border: 2px solid #000000;
+    border-radius: 14px;
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 1.02rem;
-    letter-spacing: -0.01em;
+    font-size: 0.98rem;
     cursor: pointer;
-    transition: background-color 0.15s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    box-shadow: none;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
 }
 
 #download-btn:hover {
     background-color: #00a844;
-    border-left-color: #000000;
-    transform: none;
-    box-shadow: none;
-}
-
-#download-btn:active {
-    transform: none;
-    box-shadow: none;
+    border-color: #00a844;
 }
 
 .category-tags {
@@ -1331,58 +1319,58 @@ footer p {
     }
     .search-box {
         flex-direction: column;
-        gap: 0;
-        padding: 0;
+        gap: 8px;
     }
     .search-box #home-btn {
-        border: none;
-        border-bottom: 2px solid #000000;
-        border-radius: 14px 14px 12px 12px;
+        border: 2px solid #000000;
+        border-radius: 12px;
         width: 100%;
-        padding: 12px;
-        justify-content: center;
+        padding: 10px;
+    }
+    .search-box .search-box-wrapper {
+        border-radius: 12px;
     }
     .search-box #video-url {
-        border-radius: 0;
-        padding: 12px 16px;
+        padding: 10px 14px;
+        font-size: 0.92rem;
     }
     .search-box #download-btn {
-        border: none;
-        border-top: 2px solid #000000;
-        border-radius: 12px 12px 14px 14px;
+        border: 2px solid #000000;
+        border-radius: 12px;
         width: 100%;
-        padding: 12px;
-        justify-content: center;
-        align-self: stretch;
+        padding: 10px;
     }
     .search-box.sticky {
-        width: calc(100% - 16px);
-        top: 8px;
-        padding: 0;
+        width: calc(100% - 12px);
+        top: 6px;
         flex-direction: row;
-        gap: 0;
+        gap: 6px;
+        padding: 6px;
+        border-radius: 14px;
     }
     .search-box.sticky #home-btn {
-        border: none;
-        border-right: 2px solid #000000;
-        border-radius: 14px 12px 12px 14px;
+        border: 2px solid #000000;
+        border-radius: 10px;
         width: auto;
-        padding: 10px 14px;
-        font-size: 0.88rem;
+        padding: 8px 12px;
+        font-size: 0.84rem;
+    }
+    .search-box.sticky #home-btn span {
+        display: none; /* Icon only in sticky mode on mobile */
     }
     .search-box.sticky #video-url {
-        padding: 10px 14px;
-        font-size: 0.9rem;
-        border-radius: 0;
+        padding: 8px 10px;
+        font-size: 0.88rem;
     }
     .search-box.sticky #download-btn {
-        border: none;
-        border-left: 2px solid #000000;
-        border-radius: 12px 14px 14px 12px;
+        border: 2px solid #000000;
+        border-radius: 10px;
         width: auto;
-        padding: 10px 16px;
-        font-size: 0.88rem;
-        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 0.84rem;
+    }
+    .search-box.sticky #download-btn span {
+        display: none; /* Icon only in sticky mode on mobile */
     }
     #video-url,
     #download-btn {

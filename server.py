@@ -362,10 +362,27 @@ def get_info():
                 related_page = fast_youtube_search(search_query)
                 related_list = related_page.get('results', [])
                 filtered_related = [v for v in related_list if v.get('id') != info.get('id')]
-                info['related'] = [info] + filtered_related
+                related_self = {
+                    'id': info.get('id'),
+                    'title': info.get('title'),
+                    'thumbnail': info.get('thumbnail'),
+                    'duration': info.get('duration', 'N/A'),
+                    'uploader': info.get('uploader', 'YouTube Channel'),
+                    'views': info.get('views', ''),
+                    'url': info.get('url')
+                }
+                info['related'] = [related_self] + filtered_related
                 info['continuation'] = related_page.get('continuation')
             except Exception as e:
-                info['related'] = [info]
+                info['related'] = [{
+                    'id': info.get('id'),
+                    'title': info.get('title'),
+                    'thumbnail': info.get('thumbnail'),
+                    'duration': info.get('duration', 'N/A'),
+                    'uploader': info.get('uploader', 'YouTube Channel'),
+                    'views': info.get('views', ''),
+                    'url': info.get('url')
+                }]
 
         return jsonify(info)
 
@@ -394,7 +411,7 @@ def stream():
         'ffmpeg_location': FFMPEG_EXE,
     }
 
-    target_height = 480
+    target_height = 720
     if req_format:
         match = re.search(r'(\d{3,4})', req_format)
         if match:
@@ -406,6 +423,8 @@ def stream():
             formats = info.get('formats', [])
 
             def choose_source(candidates, max_height=target_height):
+                if not candidates:
+                    return None
                 smaller = [
                     f for f in candidates
                     if f.get('height') and f.get('height') <= max_height
@@ -416,6 +435,7 @@ def stream():
                     default=None
                 )
 
+            # 1. Progressive streams (combined video + audio in single file, e.g. 720p/360p MP4)
             combined_formats = [
                 f for f in formats
                 if f.get('vcodec') not in (None, 'none')
@@ -426,9 +446,8 @@ def stream():
                 f for f in combined_formats
                 if not str(f.get('protocol') or '').startswith('m3u')
             ]
-            candidates = progressive_formats or combined_formats
 
-            if progressive_formats:
+            if progressive_formats and target_height <= 720:
                 mp4_formats = [
                     f for f in progressive_formats
                     if str(f.get('ext') or '').lower() == 'mp4'
@@ -443,6 +462,7 @@ def stream():
                     set_in_cache(cache_key, data)
                     return jsonify(data)
 
+            # 2. Adaptive separate Video + Audio streams
             video_formats = [
                 f for f in formats
                 if f.get('vcodec') not in (None, 'none') and f.get('url')
@@ -451,29 +471,58 @@ def stream():
                 f for f in video_formats
                 if not str(f.get('protocol') or '').startswith('m3u')
             ]
-            video_format = choose_source(progressive_video_formats or video_formats, max_height=target_height)
+
+            is_mp4_requested = 'mp4' in str(req_format or '').lower()
+            h264_video_formats = [
+                f for f in progressive_video_formats
+                if 'avc' in str(f.get('vcodec') or '').lower() or str(f.get('ext') or '').lower() == 'mp4'
+            ]
+
+            if is_mp4_requested and h264_video_formats:
+                video_format = choose_source(h264_video_formats, max_height=target_height)
+            else:
+                video_format = choose_source(progressive_video_formats or video_formats, max_height=target_height)
+
+            if not video_format:
+                video_format = choose_source(video_formats or formats, max_height=target_height)
+
+            if not video_format or not video_format.get('url'):
+                fallback_url = info.get('url')
+                if fallback_url:
+                    video_format = {'url': fallback_url}
+                else:
+                    return jsonify({"error": "No video stream found"}), 404
+
             audio_formats = [
                 f for f in formats
                 if f.get('vcodec') == 'none'
                 and f.get('acodec') not in (None, 'none')
                 and f.get('url')
             ]
-            audio_format = max(
-                audio_formats,
-                key=lambda f: f.get('abr') or f.get('tbr') or 0,
-                default=None
-            )
 
-            if not video_format:
-                fallback_url = info.get('url')
-                if fallback_url:
-                    video_format = {'url': fallback_url}
-                else:
-                    return jsonify({"error": "No video stream found to transcode"}), 404
+            v_codec = str(video_format.get('vcodec') or '').lower() if video_format else ''
+            if is_mp4_requested or 'avc' in v_codec or str(video_format.get('ext') or '').lower() == 'mp4':
+                m4a_audio_formats = [f for f in audio_formats if 'm4a' in str(f.get('ext') or '').lower() or 'mp4a' in str(f.get('acodec') or '').lower()]
+                audio_format = max(m4a_audio_formats or audio_formats, key=lambda f: f.get('abr') or f.get('tbr') or 0, default=None)
+                container_ext = 'mp4'
+            else:
+                opus_audio_formats = [f for f in audio_formats if 'webm' in str(f.get('ext') or '').lower() or 'opus' in str(f.get('acodec') or '').lower()]
+                audio_format = max(opus_audio_formats or audio_formats, key=lambda f: f.get('abr') or f.get('tbr') or 0, default=None)
+                container_ext = 'webm'
 
-            source_params = {'url': video_format['url']}
-            if audio_format:
+            v_ua = video_format.get('http_headers', {}).get('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
+            a_ua = audio_format.get('http_headers', {}).get('User-Agent', v_ua) if audio_format else v_ua
+            a_codec = str(audio_format.get('acodec') or '').lower() if audio_format else ''
+
+            source_params = {
+                'url': video_format['url'],
+                'v_ua': v_ua,
+                'container': container_ext,
+                'a_codec': a_codec
+            }
+            if audio_format and audio_format.get('url'):
                 source_params['audio_url'] = audio_format['url']
+                source_params['a_ua'] = a_ua
 
             data = {
                 'transcode_url': f"/api/transcode_stream?{urllib.parse.urlencode(source_params)}",
@@ -489,6 +538,10 @@ def stream():
 def transcode_stream():
     source_url = request.args.get('url', '').strip()
     audio_url = request.args.get('audio_url', '').strip()
+    v_ua = request.args.get('v_ua', '').strip() or 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    a_ua = request.args.get('a_ua', '').strip() or v_ua
+    container = request.args.get('container', 'mp4').strip().lower()
+    a_codec = request.args.get('a_codec', '').strip().lower()
 
     def is_supported_source(url):
         parsed_url = urllib.parse.urlparse(url)
@@ -500,35 +553,58 @@ def transcode_stream():
     if not is_supported_source(source_url) or (audio_url and not is_supported_source(audio_url)):
         return jsonify({"error": "Unsupported video stream URL"}), 400
 
+    headers_v = f"User-Agent: {v_ua}\r\nReferer: https://www.youtube.com/\r\n"
+    headers_a = f"User-Agent: {a_ua}\r\nReferer: https://www.youtube.com/\r\n"
+
     command = [
         FFMPEG_EXE,
         '-hide_banner',
         '-loglevel', 'error',
-        '-user_agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        '-referer', 'https://www.youtube.com/',
+        '-headers', headers_v,
         '-i', source_url
     ]
+
     if audio_url:
-        command.extend(['-i', audio_url])
-    command.extend([
-        '-map', '0:v:0',
-        '-map', '1:a:0?' if audio_url else '0:a:0?',
-        '-sn',
-        '-dn',
-        '-c:v', 'libvpx',
-        '-deadline', 'realtime',
-        '-cpu-used', '8',
-        '-crf', '38',
-        '-b:v', '0',
-        '-threads', '2',
-        '-c:a', 'libvorbis',
-        '-q:a', '3',
-        '-f', 'webm',
-        '-live', '1',
-        '-cluster_time_limit', '1000',
-        '-flush_packets', '1',
-        'pipe:1'
-    ])
+        command.extend([
+            '-headers', headers_a,
+            '-i', audio_url
+        ])
+
+    if container == 'mp4':
+        command.extend([
+            '-map', '0:v:0',
+            '-map', '1:a:0?' if audio_url else '0:a:0?',
+            '-sn',
+            '-dn',
+            '-c:v', 'copy',
+            '-c:a', 'aac',
+            '-ar', '44100',
+            '-ac', '2',
+            '-f', 'mp4',
+            '-movflags', 'frag_keyframe+empty_moov+default_base_moof',
+            'pipe:1'
+        ])
+        mimetype = 'video/mp4'
+    else:
+        needs_opus_transcode = 'opus' not in a_codec and 'vorbis' not in a_codec
+        audio_codec_arg = ['-c:a', 'libopus', '-b:a', '160k', '-ar', '48000', '-ac', '2'] if needs_opus_transcode else ['-c:a', 'copy']
+
+        command.extend([
+            '-map', '0:v:0',
+            '-map', '1:a:0?' if audio_url else '0:a:0?',
+            '-sn',
+            '-dn',
+            '-c:v', 'copy',
+        ])
+        command.extend(audio_codec_arg)
+        command.extend([
+            '-f', 'webm',
+            '-live', '1',
+            '-cluster_time_limit', '500',
+            '-flush_packets', '1',
+            'pipe:1'
+        ])
+        mimetype = 'video/webm'
 
     try:
         process = subprocess.Popen(
@@ -539,7 +615,7 @@ def transcode_stream():
     except OSError as error:
         return jsonify({"error": f"Could not start video transcoder: {clean_error_message(error)}"}), 500
 
-    first_chunk = process.stdout.read(4096)
+    first_chunk = process.stdout.read(1024)
     if not first_chunk:
         process.wait()
         return jsonify({"error": "Video transcoding failed before playback started"}), 502
@@ -557,14 +633,14 @@ def transcode_stream():
             if process.poll() is None:
                 process.terminate()
                 try:
-                    process.wait(timeout=5)
+                    process.wait(timeout=3)
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
 
-    response = app.response_class(generate(), mimetype='video/webm')
-    response.headers['Cache-Control'] = 'no-store'
-    response.headers['Accept-Ranges'] = 'none'
+    response = app.response_class(generate(), mimetype=mimetype)
+    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    response.headers['Accept-Ranges'] = 'bytes'
     return response
 
 @app.route('/api/proxy_stream')
@@ -585,11 +661,14 @@ def proxy_stream():
 
     try:
         req = urllib.request.Request(target_url, headers=headers)
-        upstream = urllib.request.urlopen(req, timeout=10)
+        upstream = urllib.request.urlopen(req, timeout=15)
 
         status_code = upstream.status
-        res_headers = {}
-        for h in ['Content-Type', 'Content-Length', 'Accept-Ranges', 'Content-Range']:
+        res_headers = {
+            'Accept-Ranges': 'bytes',
+            'Cache-Control': 'public, max-age=3600',
+        }
+        for h in ['Content-Type', 'Content-Length', 'Content-Range']:
             val = upstream.headers.get(h)
             if val:
                 res_headers[h] = val
@@ -597,7 +676,7 @@ def proxy_stream():
         def generate():
             try:
                 while True:
-                    chunk = upstream.read(64 * 1024)
+                    chunk = upstream.read(128 * 1024)
                     if not chunk:
                         break
                     yield chunk
