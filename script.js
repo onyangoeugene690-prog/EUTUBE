@@ -1320,104 +1320,112 @@ footer p {
 
 @media (max-width: 768px) {
     body {
-        padding: 4px 0;
-        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        padding: 0;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        background-color: var(--bg-main);
     }
     .container {
-        width: calc(100% - 10px);
-        padding: 0.75rem 0.65rem;
-        border-radius: 16px;
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 12px;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
     }
     header {
-        margin-bottom: 1.2rem;
+        margin-bottom: 1rem;
     }
     header h1 {
-        font-size: clamp(1.5rem, 6.5vw, 2.2rem);
-        justify-content: center;
+        font-size: clamp(1.4rem, 5.5vw, 1.8rem);
+        justify-content: flex-start;
+        gap: 8px;
     }
     .logo-wrapper {
-        width: calc(100% + 1.3rem);
-        margin-left: -0.65rem;
-        margin-right: -0.65rem;
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
         padding: 10px 12px;
-        justify-content: center;
-        text-align: center;
-        gap: 8px 12px;
+        border-radius: 12px;
+        justify-content: space-between;
+        gap: 8px;
     }
     .brand-description {
         flex-basis: 100%;
-        text-align: center;
-        font-size: 0.86rem;
+        text-align: left;
+        font-size: 0.82rem;
+        line-height: 1.35;
     }
     .header-action-group {
         width: 100%;
-        justify-content: center;
-        gap: 8px;
+        justify-content: flex-start;
+        gap: 6px;
     }
     .header-action-group button {
         flex: 1 1 auto;
-        min-height: 40px;
+        min-height: 36px;
         justify-content: center;
-        font-size: 0.84rem;
-        padding: 6px 12px;
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        border-radius: 8px;
     }
 
-    /* Sleek Horizontal Mobile Search Bar */
+    /* Sleek Native Mobile Search Bar */
     .search-box {
         flex-direction: row;
         align-items: center;
         gap: 6px;
-        margin-bottom: 1.2rem;
+        margin-bottom: 1rem;
+        height: 44px;
     }
     .search-box #home-btn {
         width: auto;
-        padding: 10px 12px;
-        border-radius: 12px;
-        font-size: 0.86rem;
-        height: 46px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        height: 44px;
         flex: 0 0 auto;
     }
     .search-box .search-box-wrapper {
-        border-radius: 12px;
-        height: 46px;
+        border-radius: 10px;
+        height: 44px;
         flex: 1;
         min-width: 0;
     }
     .search-box #video-url {
-        padding: 8px 12px;
-        font-size: 0.88rem;
+        padding: 0 10px;
+        font-size: 0.86rem;
         height: 100%;
     }
     .search-box #download-btn {
         width: auto;
-        padding: 10px 14px;
-        border-radius: 12px;
-        font-size: 0.86rem;
-        height: 46px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        height: 44px;
         flex: 0 0 auto;
     }
     .search-box.sticky {
-        width: calc(100% - 10px);
+        width: calc(100% - 16px);
         top: 6px;
         flex-direction: row;
         gap: 6px;
-        padding: 5px;
-        border-radius: 14px;
-        height: 48px;
+        padding: 4px;
+        border-radius: 12px;
+        height: 44px;
     }
     .search-box.sticky #home-btn {
-        padding: 8px 12px;
-        font-size: 0.84rem;
-        height: 38px;
+        padding: 0 10px;
+        font-size: 0.8rem;
+        height: 36px;
     }
     .search-box.sticky #video-url {
-        padding: 6px 10px;
-        font-size: 0.86rem;
+        padding: 0 8px;
+        font-size: 0.84rem;
     }
     .search-box.sticky #download-btn {
-        padding: 8px 12px;
-        font-size: 0.84rem;
-        height: 38px;
+        padding: 0 10px;
+        font-size: 0.8rem;
+        height: 36px;
     }
 
     /* Touch-friendly Horizontal Category Tag Chips */
@@ -1426,8 +1434,8 @@ footer p {
         flex-wrap: nowrap;
         overflow-x: auto;
         justify-content: flex-start;
-        padding: 4px 2px 10px;
-        margin-bottom: 1.2rem;
+        padding: 2px 0 8px;
+        margin-bottom: 1rem;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
     }
@@ -1436,28 +1444,30 @@ footer p {
     }
     .tag-btn {
         flex: 0 0 auto;
-        padding: 7px 14px;
-        font-size: 0.82rem;
-        min-height: 38px;
-        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 0.78rem;
+        min-height: 34px;
+        border-radius: 18px;
     }
 
-    /* Video Player & Floating Sticky MiniPlayer on Mobile */
+    /* Compact Mobile Video Player Section */
     .video-info {
-        padding: 0.75rem;
-        border-radius: 14px;
-        margin-bottom: 1.4rem;
+        padding: 8px;
+        border-radius: 12px;
+        margin-bottom: 1.2rem;
+        border: 1px solid var(--border-light);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
     .player-container {
         border-radius: 10px;
-        margin-bottom: 1rem;
+        margin-bottom: 0.8rem;
     }
     .player-container.sticky-pip {
-        bottom: 10px;
-        left: 8px;
-        right: 8px;
+        bottom: 12px;
+        left: 10px;
+        right: 10px;
         width: auto;
-        max-width: calc(100vw - 16px);
+        max-width: calc(100vw - 20px);
         border-radius: 12px;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
@@ -1486,16 +1496,16 @@ footer p {
         width: auto;
         justify-content: center;
         text-align: center;
-        font-size: 0.82rem;
-        padding: 8px 12px;
-        min-height: 38px;
+        font-size: 0.78rem;
+        padding: 6px 10px;
+        min-height: 34px;
         border-radius: 8px;
         white-space: nowrap;
     }
     .html5-extra-controls {
         flex-direction: row;
         gap: 6px;
-        padding: 6px 10px;
+        padding: 6px 8px;
     }
     .html5-shortcuts-info {
         display: none;
@@ -1503,20 +1513,41 @@ footer p {
     .player-nav-btns {
         width: 100%;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
     }
     .player-nav-btn {
-        min-height: 40px;
+        min-height: 36px;
+        font-size: 0.8rem;
     }
     .external-yt-btn {
         width: 100%;
         justify-content: center;
-        min-height: 40px;
+        min-height: 36px;
+        font-size: 0.8rem;
     }
 
     /* Details & Formats on Mobile */
     .details h3 {
-        font-size: 1.1rem;
+        font-size: 0.98rem;
+        font-weight: 700;
+        line-height: 1.35;
+        margin: 0 0 6px 0;
+    }
+    .channel-name {
+        font-size: 0.82rem;
+        margin: 0 0 4px 0;
+    }
+    #video-duration {
+        font-size: 0.78rem;
+        margin: 0 0 8px 0;
+    }
+    .format-selection-container {
+        margin-top: 0.8rem;
+        padding-top: 0.8rem;
+    }
+    .format-selection-container label {
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
     }
     .format-filter-tabs {
         display: flex;
@@ -1532,58 +1563,56 @@ footer p {
     }
     .format-tab {
         flex: 0 0 auto;
-        padding: 7px 12px;
-        font-size: 0.8rem;
-        border-radius: 18px;
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        border-radius: 16px;
     }
     .format-controls {
         flex-direction: column;
         width: 100%;
-        gap: 8px;
+        gap: 6px;
     }
     .format-dropdown {
         width: 100%;
-        min-height: 44px;
+        min-height: 40px;
+        font-size: 0.85rem;
+        padding: 6px 10px;
     }
     .opt-btn {
         width: 100%;
-        min-height: 44px;
+        min-height: 40px;
         justify-content: center;
-        font-size: 0.9rem;
+        font-size: 0.86rem;
+        padding: 6px 12px;
     }
 
-    /* Video Feed Grid on Mobile (2 cols on tablets/large phones, 1 col on small phones) */
+    /* Video Feed Grid on Mobile */
     .search-results.grid-view {
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
     footer {
-        width: calc(100% + 1.3rem);
-        margin: 1.8rem -0.65rem -0.65rem;
-        padding: 1.2rem 0.8rem;
-        border-radius: 0 0 16px 16px;
+        width: 100%;
+        margin: 1.5rem 0 0 0;
+        padding: 1rem 0.8rem;
+        border-radius: 0;
     }
 }
 
 @media (max-width: 480px) {
     .container {
-        width: calc(100% - 6px);
-        padding: 0.6rem 0.5rem;
-        border-radius: 12px;
+        padding: 8px 8px;
     }
     header h1 {
-        font-size: 1.4rem;
-        gap: 8px;
+        font-size: 1.35rem;
+        gap: 6px;
     }
     .logo-wrapper {
-        width: calc(100% + 1rem);
-        margin-left: -0.5rem;
-        margin-right: -0.5rem;
         padding: 8px 10px;
     }
     .brand-description {
-        font-size: 0.82rem;
+        font-size: 0.78rem;
     }
 
     /* Small Phone Search Bar Icon-Focused Layout */
@@ -1591,36 +1620,55 @@ footer p {
         display: none;
     }
     .search-box #download-btn span {
-        display: inline-block;
-        font-size: 0.8rem;
+        display: none;
+    }
+    .search-box #home-btn, .search-box #download-btn {
+        padding: 0 10px;
     }
     .search-box #video-url {
-        font-size: 0.84rem;
-        padding: 6px 10px;
+        font-size: 0.82rem;
+        padding: 0 8px;
     }
 
     .video-info {
-        padding: 0.6rem;
-        margin-bottom: 1.2rem;
+        padding: 6px;
+        margin-bottom: 1rem;
     }
     .video-title-bar {
         flex-direction: column;
         align-items: stretch !important;
-        gap: 8px !important;
+        gap: 6px !important;
     }
     .video-title-bar h3 {
-        font-size: 1.05rem !important;
+        font-size: 0.95rem !important;
     }
     .video-title-bar .add-playlist-btn {
         width: 100%;
-        min-height: 38px;
+        min-height: 34px;
         justify-content: center;
+        font-size: 0.78rem;
     }
 
-    /* 1-column layout for small mobile phone screens */
+    /* 1-column feed layout for small mobile phone screens */
     .search-results.grid-view {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 12px;
+    }
+
+    .video-card {
+        border-radius: 12px;
+    }
+    .card-details {
+        padding: 8px 6px 10px;
+        gap: 4px;
+    }
+    .card-details h4 {
+        font-size: 0.86rem;
+        line-height: 1.3;
+        height: 2.3em;
+    }
+    .uploader-name {
+        font-size: 0.76rem;
     }
 
     .playlist-item-row {
@@ -1631,13 +1679,7 @@ footer p {
     .playlist-item-row div {
         justify-content: flex-end;
     }
-
-    footer {
-        width: calc(100% + 1rem);
-        margin-left: -0.5rem;
-        margin-right: -0.5rem;
-        margin-bottom: -0.5rem;
-    }
+}
 }
 `;
 

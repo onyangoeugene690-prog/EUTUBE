@@ -412,10 +412,12 @@ def stream():
     }
 
     target_height = 720
-    if req_format:
+    is_explicit_format = False
+    if req_format and req_format not in ['auto', 'default']:
         match = re.search(r'(\d{3,4})', req_format)
         if match:
             target_height = int(match.group(1))
+            is_explicit_format = True
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -447,7 +449,7 @@ def stream():
                 if not str(f.get('protocol') or '').startswith('m3u')
             ]
 
-            if progressive_formats and target_height <= 720:
+            if progressive_formats and (target_height <= 720 or not is_explicit_format):
                 mp4_formats = [
                     f for f in progressive_formats
                     if str(f.get('ext') or '').lower() == 'mp4'
@@ -472,9 +474,9 @@ def stream():
                 if not str(f.get('protocol') or '').startswith('m3u')
             ]
 
-            is_mp4_requested = 'mp4' in str(req_format or '').lower()
+            is_mp4_requested = not req_format or 'mp4' in str(req_format).lower() or req_format in ['auto', 'default']
             h264_video_formats = [
-                f for f in progressive_video_formats
+                f for f in (progressive_video_formats or video_formats)
                 if 'avc' in str(f.get('vcodec') or '').lower() or str(f.get('ext') or '').lower() == 'mp4'
             ]
 
@@ -518,7 +520,8 @@ def stream():
                 'url': video_format['url'],
                 'v_ua': v_ua,
                 'container': container_ext,
-                'a_codec': a_codec
+                'a_codec': a_codec,
+                'v_codec': v_codec
             }
             if audio_format and audio_format.get('url'):
                 source_params['audio_url'] = audio_format['url']
@@ -534,7 +537,7 @@ def stream():
     except Exception as e:
         return jsonify({"error": clean_error_message(e)}), 500
 
-@app.route('/api/transcode_stream')
+@app.route('/api/transcode_stream', methods=['GET', 'HEAD'])
 def transcode_stream():
     source_url = request.args.get('url', '').strip()
     audio_url = request.args.get('audio_url', '').strip()
@@ -542,12 +545,22 @@ def transcode_stream():
     a_ua = request.args.get('a_ua', '').strip() or v_ua
     container = request.args.get('container', 'mp4').strip().lower()
     a_codec = request.args.get('a_codec', '').strip().lower()
+    v_codec = request.args.get('v_codec', '').strip().lower()
+
+    if request.method == 'HEAD':
+        mimetype = 'video/mp4' if container == 'mp4' else 'video/webm'
+        response = app.response_class('', status=200, mimetype=mimetype)
+        response.headers['Accept-Ranges'] = 'bytes'
+        response.headers['Access-Control-Allow-Origin'] = '*'
+        return response
 
     def is_supported_source(url):
+        if not url:
+            return True
         parsed_url = urllib.parse.urlparse(url)
         hostname = (parsed_url.hostname or '').lower()
         return parsed_url.scheme == 'https' and (
-            hostname == 'googlevideo.com' or hostname.endswith('.googlevideo.com')
+            'googlevideo.com' in hostname or 'ytimg.com' in hostname or '1e100.net' in hostname
         )
 
     if not is_supported_source(source_url) or (audio_url and not is_supported_source(audio_url)):
@@ -571,12 +584,17 @@ def transcode_stream():
         ])
 
     if container == 'mp4':
+        needs_h264_transcode = 'avc' not in v_codec and 'h264' not in v_codec
+        video_codec_arg = ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26'] if needs_h264_transcode else ['-c:v', 'copy']
+
         command.extend([
             '-map', '0:v:0',
             '-map', '1:a:0?' if audio_url else '0:a:0?',
             '-sn',
             '-dn',
-            '-c:v', 'copy',
+        ])
+        command.extend(video_codec_arg)
+        command.extend([
             '-c:a', 'aac',
             '-ar', '44100',
             '-ac', '2',
@@ -638,16 +656,30 @@ def transcode_stream():
                     process.kill()
                     process.wait()
 
-    response = app.response_class(generate(), mimetype=mimetype)
+    range_req = request.headers.get('Range')
+    status_code = 206 if range_req else 200
+
+    response = app.response_class(generate(), status=status_code, mimetype=mimetype)
     response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     response.headers['Accept-Ranges'] = 'bytes'
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Range'
+    response.headers['Access-Control-Expose-Headers'] = 'Content-Range, Content-Length, Accept-Ranges'
+    if range_req:
+        response.headers['Content-Range'] = f"bytes 0-/{len(first_chunk)}"
     return response
 
-@app.route('/api/proxy_stream')
+@app.route('/api/proxy_stream', methods=['GET', 'HEAD'])
 def proxy_stream():
     target_url = request.args.get('url')
     if not target_url:
         return jsonify({"error": "No stream URL provided"}), 400
+
+    if request.method == 'HEAD':
+        response = app.response_class('', status=200, mimetype='video/mp4')
+        response.headers['Accept-Ranges'] = 'bytes'
+        response.headers['Access-Control-Allow-Origin'] = '*'
+        return response
 
     range_header = request.headers.get('Range')
     headers = {
@@ -667,6 +699,9 @@ def proxy_stream():
         res_headers = {
             'Accept-Ranges': 'bytes',
             'Cache-Control': 'public, max-age=3600',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Headers': 'Content-Type, Range',
+            'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges'
         }
         for h in ['Content-Type', 'Content-Length', 'Content-Range']:
             val = upstream.headers.get(h)
