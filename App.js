@@ -825,6 +825,79 @@ header p {
     transform: scale(0.98);
 }
 
+/* YouTube Style Video Skeleton Loader */
+.video-card-skeleton {
+    min-width: 0;
+    width: 100%;
+    background: #ffffff;
+    border: 1.5px solid var(--border-light);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.skeleton-thumb {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.skeleton-details {
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.skeleton-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    flex-shrink: 0;
+}
+
+.skeleton-text-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.skeleton-line {
+    height: 14px;
+    width: 100%;
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+
+.skeleton-line.short {
+    width: 60%;
+    height: 12px;
+}
+
+.skeleton-thumb, .skeleton-avatar, .skeleton-line {
+    background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 50%, #e2e8f0 100%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite linear;
+}
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
 .thumb-container {
     position: relative;
     width: 100%;
@@ -3420,10 +3493,14 @@ function SkeletonCard() {
   }), /*#__PURE__*/React.createElement("div", {
     className: "skeleton-details"
   }, /*#__PURE__*/React.createElement("div", {
+    className: "skeleton-avatar"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "skeleton-text-group"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "skeleton-line"
   }), /*#__PURE__*/React.createElement("div", {
     className: "skeleton-line short"
-  })));
+  }))));
 }
 function VideoGrid({
   heading,
