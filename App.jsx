@@ -925,6 +925,19 @@ header p {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
 }
 
+.player-container iframe,
+.player-container video,
+#video-player,
+#html5-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 10px;
+}
+
 .player-container.sticky-pip {
     position: fixed;
     bottom: 24px;
@@ -2522,6 +2535,16 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
                             title={selectedVideo.title || "YouTube Video Player"}
                             allowFullScreen
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            style={{
+                                display: 'block',
+                                width: '100%',
+                                height: '100%',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                border: 'none',
+                                borderRadius: '10px'
+                            }}
                         ></iframe>
                     ) : (
                         <video
