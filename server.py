@@ -409,6 +409,11 @@ def stream():
         'nocheckcertificate': True,
         'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'ffmpeg_location': FFMPEG_EXE,
+        'extractor_args': {
+            'youtube': {
+                'player_client': ['mweb', 'android', 'web']
+            }
+        }
     }
 
     target_height = 720
@@ -424,47 +429,30 @@ def stream():
             info = ydl.extract_info(target_url, download=False)
             formats = info.get('formats', [])
 
-            def choose_source(candidates, max_height=target_height):
-                if not candidates:
-                    return None
-                smaller = [
-                    f for f in candidates
-                    if f.get('height') and f.get('height') <= max_height
-                ]
-                return max(
-                    smaller or candidates,
-                    key=lambda f: (f.get('height') or 0, f.get('tbr') or f.get('abr') or 0),
-                    default=None
-                )
-
-            # 1. Progressive streams (combined video + audio in single file, e.g. 720p/360p MP4)
+            # 1. Check progressive combined MP4 formats (H.264 + AAC)
             combined_formats = [
                 f for f in formats
                 if f.get('vcodec') not in (None, 'none')
                 and f.get('acodec') not in (None, 'none')
+                and str(f.get('ext') or '').lower() == 'mp4'
                 and f.get('url')
-            ]
-            progressive_formats = [
-                f for f in combined_formats
-                if not str(f.get('protocol') or '').startswith('m3u')
+                and not str(f.get('protocol') or '').startswith('m3u')
             ]
 
-            if progressive_formats and (target_height <= 720 or not is_explicit_format):
-                mp4_formats = [
-                    f for f in progressive_formats
-                    if str(f.get('ext') or '').lower() == 'mp4'
-                ]
-                direct_format = choose_source(mp4_formats or progressive_formats, max_height=target_height)
+            if combined_formats and (target_height <= 720 or not is_explicit_format):
+                smaller = [f for f in combined_formats if f.get('height') and f.get('height') <= target_height]
+                direct_format = max(smaller or combined_formats, key=lambda f: (f.get('height') or 0, f.get('tbr') or 0), default=None)
                 if direct_format and direct_format.get('url'):
+                    v_ua = direct_format.get('http_headers', {}).get('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
                     data = {
-                        'proxy_url': f"/api/proxy_stream?{urllib.parse.urlencode({'url': direct_format['url']})}",
+                        'proxy_url': f"/api/proxy_stream?{urllib.parse.urlencode({'url': direct_format['url'], 'v_ua': v_ua})}",
                         'title': info.get('title'),
                         'id': info.get('id') or v_id
                     }
                     set_in_cache(cache_key, data)
                     return jsonify(data)
 
-            # 2. Adaptive separate Video + Audio streams
+            # 2. Adaptive separate Video + Audio streams (Prefer native H.264 / AVC1)
             video_formats = [
                 f for f in formats
                 if f.get('vcodec') not in (None, 'none') and f.get('url')
@@ -474,19 +462,18 @@ def stream():
                 if not str(f.get('protocol') or '').startswith('m3u')
             ]
 
-            is_mp4_requested = not req_format or 'mp4' in str(req_format).lower() or req_format in ['auto', 'default']
             h264_video_formats = [
                 f for f in (progressive_video_formats or video_formats)
                 if 'avc' in str(f.get('vcodec') or '').lower() or str(f.get('ext') or '').lower() == 'mp4'
             ]
 
-            if is_mp4_requested and h264_video_formats:
-                video_format = choose_source(h264_video_formats, max_height=target_height)
-            else:
-                video_format = choose_source(progressive_video_formats or video_formats, max_height=target_height)
+            def choose_source(candidates, max_h=target_height):
+                if not candidates:
+                    return None
+                smaller = [f for f in candidates if f.get('height') and f.get('height') <= max_h]
+                return max(smaller or candidates, key=lambda f: (f.get('height') or 0, f.get('tbr') or f.get('abr') or 0), default=None)
 
-            if not video_format:
-                video_format = choose_source(video_formats or formats, max_height=target_height)
+            video_format = choose_source(h264_video_formats, max_h=target_height) or choose_source(progressive_video_formats or video_formats, max_h=target_height)
 
             if not video_format or not video_format.get('url'):
                 fallback_url = info.get('url')
@@ -502,24 +489,18 @@ def stream():
                 and f.get('url')
             ]
 
-            v_codec = str(video_format.get('vcodec') or '').lower() if video_format else ''
-            if is_mp4_requested or 'avc' in v_codec or str(video_format.get('ext') or '').lower() == 'mp4':
-                m4a_audio_formats = [f for f in audio_formats if 'm4a' in str(f.get('ext') or '').lower() or 'mp4a' in str(f.get('acodec') or '').lower()]
-                audio_format = max(m4a_audio_formats or audio_formats, key=lambda f: f.get('abr') or f.get('tbr') or 0, default=None)
-                container_ext = 'mp4'
-            else:
-                opus_audio_formats = [f for f in audio_formats if 'webm' in str(f.get('ext') or '').lower() or 'opus' in str(f.get('acodec') or '').lower()]
-                audio_format = max(opus_audio_formats or audio_formats, key=lambda f: f.get('abr') or f.get('tbr') or 0, default=None)
-                container_ext = 'webm'
+            m4a_audio_formats = [f for f in audio_formats if 'm4a' in str(f.get('ext') or '').lower() or 'mp4a' in str(f.get('acodec') or '').lower()]
+            audio_format = max(m4a_audio_formats or audio_formats, key=lambda f: f.get('abr') or f.get('tbr') or 0, default=None)
 
-            v_ua = video_format.get('http_headers', {}).get('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
+            v_codec = str(video_format.get('vcodec') or '').lower()
+            v_ua = video_format.get('http_headers', {}).get('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
             a_ua = audio_format.get('http_headers', {}).get('User-Agent', v_ua) if audio_format else v_ua
             a_codec = str(audio_format.get('acodec') or '').lower() if audio_format else ''
 
             source_params = {
                 'url': video_format['url'],
                 'v_ua': v_ua,
-                'container': container_ext,
+                'container': 'mp4',
                 'a_codec': a_codec,
                 'v_codec': v_codec
             }
@@ -672,6 +653,7 @@ def transcode_stream():
 @app.route('/api/proxy_stream', methods=['GET', 'HEAD'])
 def proxy_stream():
     target_url = request.args.get('url')
+    v_ua = request.args.get('v_ua', '').strip() or 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
     if not target_url:
         return jsonify({"error": "No stream URL provided"}), 400
 
@@ -683,13 +665,30 @@ def proxy_stream():
 
     range_header = request.headers.get('Range')
     headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'User-Agent': v_ua,
         'Referer': 'https://www.youtube.com/',
         'Origin': 'https://www.youtube.com',
         'Accept': '*/*',
     }
     if range_header:
         headers['Range'] = range_header
+
+    try:
+        req = urllib.request.Request(target_url, headers=headers)
+        upstream = urllib.request.urlopen(req, timeout=15)
+
+        status_code = upstream.status
+        res_headers = {
+            'Accept-Ranges': 'bytes',
+            'Cache-Control': 'public, max-age=3600',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Headers': 'Content-Type, Range',
+            'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges'
+        }
+        for h in ['Content-Type', 'Content-Length', 'Content-Range']:
+            val = upstream.headers.get(h)
+            if val:
+                res_headers[h] = val
 
     try:
         req = urllib.request.Request(target_url, headers=headers)

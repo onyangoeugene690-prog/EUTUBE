@@ -2911,9 +2911,12 @@ const VideoPlayerSection = React.memo(function VideoPlayerSection({
 
   const stallRecoveryTimerRef = useRef(null);
 
-  const handleVideoError = useCallback(() => {
-    triggerAutoSkip('HTML5 stream playback error');
-  }, [triggerAutoSkip]);
+  const handleVideoError = useCallback(e => {
+    console.warn('HTML5 video stream notice:', e);
+    setIsDirectLoading(false);
+    setIsBuffering(false);
+    setAutoplayBlocked(true);
+  }, []);
 
   const handleVideoWaiting = useCallback(() => {
     setIsBuffering(true);
